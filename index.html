@@ -218,6 +218,17 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   </div>
 </div>
 
+<div class="ov" id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cft">
+  <div class="dlg">
+    <h2 id="cft">ล้างรายการทั้งหมด?</h2>
+    <p id="cmsg"></p>
+    <div style="display:flex;gap:10px">
+      <button class="btn" id="cno" type="button" style="flex:1;justify-content:center">ยกเลิก</button>
+      <button class="btn" id="cyes" type="button" style="flex:1;justify-content:center;background:var(--danger);border-color:var(--danger);color:#fff">🗑 ล้างทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
 <div class="ov" id="cov" role="dialog" aria-modal="true" aria-labelledby="ct">
   <div class="dlg">
     <div class="phead"><div><h2 id="ct">สแกนด้วยกล้อง</h2><p>สแกนต่อเนื่อง · เล็งบาร์โค้ดทีละตัว</p></div><button class="px" id="cclose" type="button" aria-label="ปิด">✕</button></div>
@@ -274,9 +285,14 @@ $("rows").addEventListener("click",e=>{
 });
 
 $("clear").onclick=()=>{
- if(!confirmClear){confirmClear=true;$("clear").textContent="⚠ กดอีกครั้งเพื่อยืนยัน";setTimeout(()=>{confirmClear=false;$("clear").textContent="🗑 ล้างทั้งหมด"},3000);return}
- confirmClear=false;rows=[];$("clear").textContent="🗑 ล้างทั้งหมด";$("out").style.display="none";drawRows();
+ if(!rows.length)return;
+ $("cmsg").textContent=`จะลบทั้งหมด ${rows.length} รายการออกจากรายการรอพิมพ์ และไม่สามารถย้อนกลับได้`;
+ $("cfm").style.display="flex";$("cno").focus();
 };
+$("cno").onclick=()=>{$("cfm").style.display="none"};
+$("cyes").onclick=()=>{rows=[];$("out").style.display="none";$("cfm").style.display="none";drawRows();$("scan").focus()};
+$("cfm").addEventListener("click",e=>{if(e.target===$("cfm"))$("cfm").style.display="none"});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cfm").style.display==="flex")$("cfm").style.display="none"});
 
 function summary(){
  const sel=rows.filter(r=>r.on);
@@ -291,6 +307,7 @@ let B=new Map(),A=new Map(),dbInfo=null,pluFound=null;
 const fmtN=n=>n.toLocaleString("th-TH");
 function setDB(list,info){B=new Map();A=new Map();for(const r of list){B.set(r[0],r);if(!A.has(r[1]))A.set(r[1],r)}dbInfo=info;dbStatus()}
 function dbStatus(msg){
+ $("stat").style.color="";
  const dot=document.querySelector(".dot");
  if(!dbInfo){dot.style.background="#d97706";$("stat").textContent=msg||(who.admin?"ยังไม่ได้นำเข้าฐานข้อมูลสินค้า · กดนำเข้าไฟล์ Excel/CSV (คอลัมน์ Dept no, Barcode, Art No, Descr)":"ยังไม่มีข้อมูลสินค้าในระบบ กรุณาแจ้งผู้ดูแลระบบ");return}
  dot.style.background="";
@@ -388,7 +405,7 @@ function scan(code){
  const f=lookup(q,false);
  if(f&&f.nodb){addItem(q,DEMO[q]||"",1);dbStatus(`เพิ่ม ${q} · ยังไม่มีฐานข้อมูล กรอกชื่อในแถวเอง`)}
  else if(f){beep(true);const r=addItem(f.a,f.n,1);dbStatus(`เพิ่ม Art ${f.a} · ${f.n} (รวม ${r.copies} ป้าย)`)}
- else{beep(false);dbStatus(`ไม่พบ "${q}" ในฐานข้อมูล (ค้นด้วย Barcode หรือ Art No)`)}
+ else{beep(false);dbStatus(`ไม่พบ "${q}" ในฐานข้อมูล (ค้นด้วย Barcode หรือ Art No)`);$("stat").style.color="var(--danger)"}
 if(code===undefined){$("scan").value="";$("scan").focus()}
 }
 
@@ -400,14 +417,14 @@ function pluDraw(){
  if(!d){c.className="pres";c.textContent="พิมพ์ PLU แล้วระบบจะค้นหาให้อัตโนมัติ"}
  else if(f&&f.nodb){c.className="pres bad";c.textContent="ยังไม่ได้นำเข้าฐานข้อมูลสินค้า"}
  else if(f){ok=true;c.className="pres good";c.innerHTML=`<code>Art ${esc(f.a)}</code><div>${esc(f.n)}</div>`}
- else if(d.length===4){c.className="pres bad";c.textContent=`ไม่พบ PLU ${d} ในฐานข้อมูล`}
+ else if(d.length===4){c.className="pres bad";c.textContent=`ไม่พบ PLU ${d} ในฐานข้อมูล`;beep(false)}
  else{c.className="pres";c.textContent="กำลังรอรหัสให้ครบ…"}
  $("padd").disabled=!ok;pluFound=ok?f:null;
 }
 function openPlu(){$("psub").textContent=`สินค้าชั่งน้ำหนัก · ขนาดป้าย ${curSize()} · 1 ป้าย`;$("pin").value="";$("pdone").textContent="";pluDraw();$("pov").style.display="flex";$("pin").focus()}
 function closePlu(){$("pov").style.display="none";$("scan").focus()}
 function pluAdd(){
- if(!pluFound)return;
+ if(!pluFound){if(pluCur())beep(false);return}
  const f=pluFound,r=addItem(f.a,f.n,1);
  $("pin").value="";pluDraw();$("pdone").textContent=`เพิ่ม Art ${f.a} แล้ว ✓ (รวม ${r.copies} ป้าย)`;$("pin").focus();
 }
@@ -422,8 +439,15 @@ $("kb").onclick=()=>{if(touch)camMode(!sc.readOnly);if(!sc.readOnly)sc.focus()};
 /* เสียง/สั่นแจ้งผลการสแกน */
 let actx=null;
 function beep(ok){
- try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1000:260;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.08:.25))}catch(e){}
- try{if(navigator.vibrate)navigator.vibrate(ok?30:[80,60,80])}catch(e){}
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended")actx.resume();
+  const t0=actx.currentTime;
+  const tone=(f,st,d,type,vol)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t0+st);g.gain.exponentialRampToValueAtTime(.001,t0+st+d);o.connect(g);g.connect(actx.destination);o.start(t0+st);o.stop(t0+st+d+.02)};
+  if(ok)tone(1000,0,.09,"sine",.12);
+  else{tone(330,0,.18,"square",.18);tone(200,.2,.3,"square",.18)} /* เสียงผิดพลาด: บัซเซอร์ 2 จังหวะ ต่ำลง */
+ }catch(e){}
+ try{if(navigator.vibrate)navigator.vibrate(ok?30:[120,60,120])}catch(e){}
 }
 
 /* Handheld (เลเซอร์ ส่งเหมือนคีย์บอร์ด + Enter/Tab): รับได้แม้ไม่ได้โฟกัสที่ช่องสแกน */
@@ -471,6 +495,23 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cov").style.disp
 $("plu").onclick=openPlu;
 document.addEventListener("keydown",e=>{const m=/^F([1-4])$/.exec(e.key);if(m){e.preventDefault();setBulk(SZ[+m[1]-1])}});
 
+/* ส่งคำขอให้ OOS: ใส่ URL เว็บแอป Google Apps Script (ลงท้าย /exec) ที่นี่ (เว้นว่าง = ปิดการส่ง) */
+const NOTIFY_URL="https://script.google.com/macros/s/AKfycby221q1TRSKRYxp4o_vBoyBiPonzE1R6pp_XcG0H4CaU_7Y13QhsZ6zu-WGGu76ysySfA/exec";
+async function notifyAdmin(sel,text){
+ if(!NOTIFY_URL)return;
+ const by={};sel.forEach(r=>by[r.size]=(by[r.size]||0)+r.copies);
+ const payload={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),branch:"กาฬสินธุ์",user:who.name,dept:who.dept,total:Object.values(by).reduce((a,b)=>a+b,0),bySize:by,items:sel.map(r=>({art:r.code,name:r.name,size:r.size,copies:r.copies})),text};
+ $("send").disabled=true;
+ try{
+  /* ส่งเป็น text/plain (ไม่ตั้ง header) เพื่อไม่ให้เกิด preflight กับ Google Apps Script */
+  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify(payload)});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||"error");
+  $("hint").textContent="ส่งคำขอให้ OOS แล้ว ✓ (รหัสคำขอ "+payload.id+")";
+ }catch(e){$("hint").textContent="ส่งคำขอไม่สำเร็จหรือยืนยันผลไม่ได้ · ตรวจในชีตก่อนส่งซ้ำ หรือคัดลอกข้อความด้านบนส่งทางอื่น";beep(false)}
+ $("send").disabled=false;
+}
+if(NOTIFY_URL)$("send").textContent="ส่งคำขอให้ OOS";
 $("send").onclick=()=>{
  const sel=rows.filter(r=>r.on);
  if(!sel.length){$("out").style.display="block";$("txt").value="ยังไม่ได้เลือกรายการ";return}
@@ -480,7 +521,7 @@ $("send").onclick=()=>{
  t+="-".repeat(28)+"\nสรุป: "+SZ.filter(s=>by[s]).map(s=>s+" "+by[s]+" แผ่น").join(", ");
  $("txt").value=t;$("out").style.display="block";
  try{navigator.clipboard.writeText(t).then(()=>{$("hint").textContent="คัดลอกข้อความให้แล้ว ✓"},()=>{})}catch(e){}
- $("txt").select();
+ $("txt").select();notifyAdmin(sel,t);
 };
 const DEPTS=[["FRUIT & VEGETABLES","🥬"],["BUTCHERY","🥩"],["FISH","🐟"],["BAKERY","🥖"],["FROZEN","🧊"],null,["DRY FOOD","🥫"],["NON FOOD","🔌"]];
 let who={name:"",dept:""},pick="";
