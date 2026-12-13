@@ -7,6 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+/* ===== ส่วนหน้าตาของเว็บ (CSS) =====
+   ตัวแปรสีอยู่ที่ :root ด้านล่าง (โหมดสว่าง/มืด สลับตามเครื่องอัตโนมัติ) แก้สีหลักได้ที่ --accent */
 :root{--bg:#f6f7f9;--surface:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--head:#f9fafb;--accent:#2563eb;--accent-ink:#fff;--soft:#e8effd;--chip:#fff;--danger:#dc2626;--ok:#16a34a;--drop:#eef0ec;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--surface:#171a21;--ink:#eef0f4;--muted:#9aa3b2;--line:#2a2f3a;--head:#1c2029;--accent:#5b8cff;--accent-ink:#0b1020;--soft:#1f2a45;--chip:#1c2029;--danger:#f87171;--ok:#4ade80;--drop:#1c2029;color-scheme:dark}}
@@ -55,6 +57,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .in:hover,.in:focus{border-color:var(--line);background:var(--bg);outline:none}
 .in.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:.9rem}
 .chips{display:grid;grid-template-columns:repeat(2,34px);gap:6px;justify-content:center}
+/* ปุ่มเลือกขนาด A3-A6: ปกติสีขาว เมื่อเลือกจะเปลี่ยนเป็นสีของขนาดนั้น */
 .chip{width:34px;height:34px;padding:0;border:1px solid var(--line);background:var(--chip);color:var(--muted);border-radius:8px;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .bulk .chip{width:38px;height:38px;font-size:.8rem}
@@ -80,6 +83,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
  .lbl{display:block;font-size:.75rem;color:var(--muted);margin-bottom:2px}
 }
 .scanrow{margin-bottom:14px}
+/* แถบหัวเว็บสีม่วง (มุมโค้ง ไล่เฉดสี) */
 .top{background:linear-gradient(135deg,#7c3aed,#a06cf7);color:#fff;padding:12px 16px;width:calc(100% - 32px);max-width:968px;margin:14px auto 0;border-radius:20px;box-shadow:0 6px 18px rgba(124,58,237,.28)}
 .top .in2{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .logo{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.26);display:grid;place-items:center;font-size:1.3rem;flex:none}
@@ -87,6 +91,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .brand b{display:block;font-size:1.05rem}
 .brand small{color:#f1e8ff;font-size:.8rem}
 .me{border:0;background:rgba(255,255,255,.26);color:#fff;border-radius:22px;padding:9px 16px;font:inherit;font-weight:600;font-size:.85rem;cursor:pointer;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* พื้นหลังมืดของหน้าต่างป๊อปอัป ทุกหน้าต่างใช้คลาส .ov / .dlg ร่วมกัน */
 .ov{position:fixed;inset:0;background:rgba(10,6,24,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .dlg{background:var(--surface);color:var(--ink);border-radius:24px;width:min(430px,100%);max-height:92vh;overflow:auto;padding:22px}
 .dlg h2{margin:0 0 4px;font-size:1.3rem}
@@ -117,6 +122,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .pgo:disabled{opacity:.4;cursor:default}
 .pdone{text-align:center;color:var(--ok);font-size:.85rem;min-height:1.3em;margin-top:8px}
 .impbox{margin-top:10px}
+/* กล่องขนาด+จำนวนหน้าแถว (เช่น A5 ×1) สีต่างกันตามขนาด */
 .bg{width:48px;height:48px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;background:var(--bb);color:var(--bf)}
 .bg b{font-size:1rem}.bg small{font-size:.7rem;font-weight:700}
 .b-A3{--bb:#dbeafe;--bf:#1d4ed8}.b-A4{--bb:#dcfce7;--bf:#15803d}.b-A5{--bb:#ede9fe;--bf:#6d28d9}.b-A6{--bb:#ffedd5;--bf:#c2410c}
@@ -136,12 +142,17 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 </style>
 </head>
 <body>
+<!-- ช่องรับข้อมูลที่ซ่อนอยู่ ใช้รับค่าจากเครื่องสแกน Handheld โดยไม่เด้งคีย์บอร์ดบนมือถือ (ดูฟังก์ชัน keepSink) -->
+<input id="sink" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none">
+<!-- แถบหัวเว็บสีม่วง: ชื่อระบบ สาขา และป้ายแสดงผู้ใช้งานปัจจุบัน (กดเพื่อเปลี่ยนผู้ใช้) -->
 <header class="top"><div class="in2">
   <div class="brand"><div class="logo">🏷️</div><div><b>ขอป้ายราคา</b><small>📍 สาขากาฬสินธุ์</small></div></div>
   <button class="me" id="me" type="button" title="เปลี่ยนผู้ใช้งาน">👤 เลือกผู้ใช้งาน</button>
 </div></header>
+<!-- เนื้อหาหลักของหน้า -->
 <div class="wrap">
 
+  <!-- การ์ดที่ 1: ส่วนสแกน/ค้นหา (ช่องสแกน ปุ่ม PLU ปุ่มพิมพ์เอง แถบสถานะฐานข้อมูล และปุ่มนำเข้าสำหรับผู้ดูแล) -->
   <div class="card">
     <div class="drop">
       <span class="badge">▤ พร้อมสแกน</span>
@@ -157,9 +168,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
       <button class="sq" id="kb" type="button" title="พิมพ์รหัสเอง" aria-label="พิมพ์รหัสเอง">⌨</button>
     </div>
     <div class="status"><div aria-live="polite"><span class="dot"></span><span id="stat"></span></div>
+      <button type="button" class="alink" id="dgo" style="padding:6px 0 0">🔍 ทดสอบเครื่องสแกน</button>
       <div class="impbox" id="impbox" hidden><button class="btn" id="imp" type="button">📥 นำเข้าข้อมูลสินค้า (Excel / CSV)</button><button class="btn" id="exp" type="button" style="margin-left:8px">⬇ items.json</button><button class="btn" id="exp2" type="button" style="margin-left:8px">⬇ version.json</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden></div></div>
   </div>
 
+  <!-- การ์ดที่ 2: รายการรอพิมพ์ (ปุ่มเลือกขนาดทั้งหมด ปุ่มล้างทั้งหมด ตารางสินค้า สรุปจำนวน และปุ่มส่งคำขอ) -->
   <div class="card">
     <div class="bar">
       <div class="ttl"><h3>รายการรอพิมพ์วันนี้</h3><span class="pill" id="p1">0 รายการ</span><span class="pill" id="p2">0 ป้าย</span></div>
@@ -191,6 +204,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   </div>
 </div>
 
+<!-- หน้าต่าง "ใครกำลังใช้งาน?": กรอกชื่อ/เลือกแผนก หรือเข้าสู่ระบบผู้ดูแล (User + PIN) ก่อนเริ่มใช้งาน -->
 <div class="ov" id="who" role="dialog" aria-modal="true" aria-labelledby="wt">
   <div class="dlg">
     <h2 id="wt">ใครกำลังใช้งาน?</h2>
@@ -207,6 +221,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   </div>
 </div>
 
+<!-- หน้าต่างพิมพ์รหัส PLU: ประกอบเป็นบาร์โค้ด 2100+PLU 4 หลัก+ศูนย์ 13 ตัว แล้วค้นหา -->
 <div class="ov" id="pov" role="dialog" aria-modal="true" aria-labelledby="pt">
   <div class="dlg">
     <div class="phead"><div><h2 id="pt">พิมพ์รหัส PLU</h2><p id="psub"></p></div><button class="px" id="pclose" type="button" aria-label="ปิด">✕</button></div>
@@ -218,6 +233,17 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   </div>
 </div>
 
+<!-- หน้าต่างทดสอบเครื่องสแกน: แสดงข้อมูลดิบที่เครื่อง Handheld ส่งเข้ามา ใช้ตรวจเวลาสแกนไม่เข้า -->
+<div class="ov" id="dg" role="dialog" aria-modal="true" aria-labelledby="dgt">
+  <div class="dlg">
+    <div class="phead"><div><h2 id="dgt">ทดสอบเครื่องสแกน</h2><p>ยิงบาร์โค้ด 1 ครั้ง แล้วดูข้อมูลที่เครื่องส่งเข้ามา (ยังไม่เพิ่มรายการ)</p></div><button class="px" id="dgx" type="button" aria-label="ปิด">✕</button></div>
+    <pre id="dgl" style="background:var(--head);border-radius:12px;padding:10px;font:12px ui-monospace,Menlo,Consolas,monospace;max-height:240px;overflow:auto;white-space:pre-wrap;margin:0 0 12px"></pre>
+    <div class="pres" id="dgs"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--ink)"><input type="checkbox" id="hh"> บังคับเปิดโหมดรับเครื่อง Handheld (ใช้เมื่อเครื่องยังไม่รับค่า)</label>
+  </div>
+</div>
+
+<!-- หน้าต่างยืนยันก่อนล้างรายการทั้งหมด -->
 <div class="ov" id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cft">
   <div class="dlg">
     <h2 id="cft">ล้างรายการทั้งหมด?</h2>
@@ -229,6 +255,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   </div>
 </div>
 
+<!-- หน้าต่างสแกนด้วยกล้องมือถือ -->
 <div class="ov" id="cov" role="dialog" aria-modal="true" aria-labelledby="ct">
   <div class="dlg">
     <div class="phead"><div><h2 id="ct">สแกนด้วยกล้อง</h2><p>สแกนต่อเนื่อง · เล็งบาร์โค้ดทีละตัว</p></div><button class="px" id="cclose" type="button" aria-label="ปิด">✕</button></div>
@@ -238,23 +265,38 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   </div>
 </div>
 
+<!-- ไลบรารีภายนอก 2 ตัว: html5-qrcode (สแกนด้วยกล้อง) และ xlsx (อ่านไฟล์ Excel ตอนนำเข้า) ต้องมีอินเทอร์เน็ตตอนโหลดหน้า -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+/* =====================================================================
+   สรุปการทำงานของสคริปต์ (JavaScript)
+   1) ข้อมูลตั้งต้นและตัวแปรสถานะ     2) วาดรายการรอพิมพ์ + ปุ่มเลือกขนาด + จำนวน
+   3) ฐานข้อมูลสินค้า (IndexedDB)      4) นำเข้า Excel (ผู้ดูแล) + ซิงก์ items.json จาก GitHub
+   5) ค้นหา Barcode/Art No/PLU          6) สแกน: ช่องพิมพ์ / Handheld / กล้อง / หน้าต่าง PLU
+   7) เสียงแจ้งเตือน                    8) ส่งคำขอให้ OOS (Google Apps Script)
+   9) ผู้ใช้งาน/ผู้ดูแลระบบ (ชื่อ แผนก User+PIN)   10) เริ่มต้นการทำงาน (บรรทัดสุดท้าย)
+   ===================================================================== */
+/* SZ = รายการขนาดป้ายที่มีให้เลือก */
 const SZ=["A3","A4","A5","A6"];
+/* DEMO = ข้อมูลตัวอย่าง 4 รายการ ใช้ตอนยังไม่ได้นำเข้าฐานข้อมูลจริง (ลบทิ้งได้เมื่อใช้งานจริง) */
 const DEMO={"162825":"เฟรนโลฟ 270 กรัม","159466":"ขนมปังเวียนนา 250กรัม","260935":"สวิสโรลคอฟฟี่ 70 ก. X 8 ชิ้นX1","102024":"ส.ขอนแก่น ไส้กรอกอีสานสด 900 ก.X1"};
+/* ตัวแปรสถานะ: uid=รหัสแถวถัดไป, bulk=ขนาดที่เลือกทั้งหมด, rows=รายการรอพิมพ์ทั้งหมด (แต่ละแถวมี code ชื่อ ขนาด จำนวน) */
 let uid=0,per=1,bulk="A3",confirmClear=false,flashId=0;
 let rows=Object.keys(DEMO).map(c=>({id:++uid,code:c,name:DEMO[c],size:"A3",copies:1,on:true}));
+/* ฟังก์ชันช่วยเล็กๆ: $ = ดึงองค์ประกอบด้วย id, esc = แปลงอักขระพิเศษกันโค้ดแทรก, chips = สร้างปุ่ม A3-A6 */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const chips=(cur,attr)=>SZ.map(s=>`<button type="button" class="chip" ${attr}="${s}" aria-pressed="${s===cur}">${s}</button>`).join("");
 
+/* ปุ่ม "ขนาดทั้งหมด": กดแล้วทุกรายการเปลี่ยนเป็นขนาดนั้น (setBulk) */
 function drawBulk(){
  $("bulk").innerHTML=chips(bulk,"data-b");
  $("bulk").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>setBulk(b.dataset.b));
 }
 function setBulk(s){bulk=s;rows.forEach(r=>r.size=s);drawBulk();drawRows()}
 
+/* drawRows: วาดตารางรายการรอพิมพ์ใหม่ทั้งหมดจากตัวแปร rows (เรียกทุกครั้งที่ข้อมูลเปลี่ยน) */
 function drawRows(){
  const el=$("rows");
  if(!rows.length){el.innerHTML='<div class="empty">ยังไม่มีรายการ ยิงบาร์โค้ดหรือพิมพ์รหัสด้านบนเพื่อเริ่ม</div>';summary();return}
@@ -270,6 +312,7 @@ function drawRows(){
  summary();
 }
 
+/* จัดการเหตุการณ์ในแถว: พิมพ์แก้ชื่อ/รหัส, กดปุ่มขนาด, กด +/− จำนวน, กดถังขยะลบแถว */
 $("rows").addEventListener("input",e=>{
  const t=e.target,row=t.closest(".tr");if(!row||!t.dataset.f)return;
  const r=rows.find(x=>x.id==row.dataset.id);
@@ -284,6 +327,7 @@ $("rows").addEventListener("click",e=>{
  else if("del" in t.dataset){rows=rows.filter(x=>x!==r);drawRows()}
 });
 
+/* ปุ่ม "ล้างทั้งหมด": เปิดหน้าต่างยืนยันก่อน แล้วค่อยลบ (cyes = ยืนยัน, cno = ยกเลิก) */
 $("clear").onclick=()=>{
  if(!rows.length)return;
  $("cmsg").textContent=`จะลบทั้งหมด ${rows.length} รายการออกจากรายการรอพิมพ์ และไม่สามารถย้อนกลับได้`;
@@ -294,6 +338,7 @@ $("cyes").onclick=()=>{rows=[];$("out").style.display="none";$("cfm").style.disp
 $("cfm").addEventListener("click",e=>{if(e.target===$("cfm"))$("cfm").style.display="none"});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cfm").style.display==="flex")$("cfm").style.display="none"});
 
+/* summary: นับจำนวนป้ายแยกตามขนาด แสดงที่ป้ายสรุปด้านบนและด้านล่างตาราง */
 function summary(){
  const sel=rows.filter(r=>r.on);
  const by={};sel.forEach(r=>by[r.size]=(by[r.size]||0)+r.copies);
@@ -313,6 +358,7 @@ function dbStatus(msg){
  dot.style.background="";
  $("stat").textContent=msg||`${who.admin?"ฐานข้อมูล":"เชื่อมต่อฐานข้อมูลแล้ว"} ${fmtN(B.size)} รายการ · ${who.admin?"นำเข้าเมื่อ":"อัปเดตล่าสุด"} ${new Date(dbInfo.at).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${dbInfo.mem&&who.admin?" · เก็บชั่วคราว (รีเฟรชแล้วหาย)":""}`;
 }
+/* IndexedDB: ที่เก็บข้อมูลสินค้าถาวรในเครื่อง (loadDB อ่านตอนเปิดหน้า, saveDB บันทึกหลังนำเข้า/ซิงก์) */
 const idb=()=>new Promise((res,rej)=>{try{const q=indexedDB.open("ptr_items",1);q.onupgradeneeded=()=>q.result.createObjectStore("meta");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
 async function loadDB(){
  try{const d=await idb();const v=await new Promise((res,rej)=>{const r=d.transaction("meta").objectStore("meta").get("db");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -322,6 +368,8 @@ async function loadDB(){
 async function saveDB(list,at,file,v){
  try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction("meta","readwrite");t.objectStore("meta").put({rows:list,at,file,v},"db");t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});return true}catch(e){return false}
 }
+/* importFile: (ผู้ดูแล) อ่านไฟล์ Excel/CSV หาหัวคอลัมน์ Barcode/Art No/Descr/Dept no แล้วสร้างฐานข้อมูลในเครื่อง
+   ถ้าบาร์โค้ดถูก Excel แปลงเป็นเลข E+ จะแจ้งเตือน (ต้องตั้งคอลัมน์เป็น Text) */
 const norm=s=>String(s).toLowerCase().replace(/[\s_.\-]/g,"");
 async function importFile(f){
  if(!f)return;
@@ -390,6 +438,7 @@ function lookup(q,plu){
  return r?{b:r[0],a:r[1],d:r[2],n:r[3]}:null;
 }
 const curSize=()=>bulk||"A3";
+/* addItem: เพิ่มรายการเข้าตาราง ถ้ามี Art No เดิมอยู่แล้วจะบวกจำนวนเพิ่มแทนการเพิ่มแถวซ้ำ */
 function addItem(code,name,qty){
  let r=rows.find(x=>x.code===code);
  if(r){r.copies=Math.min(999,r.copies+qty);r.on=true}
@@ -399,6 +448,7 @@ function addItem(code,name,qty){
  return r;
 }
 
+/* scan: ตัวกลางของการสแกนทุกแบบ (พิมพ์ / Handheld / กล้อง) รับรหัส -> lookup -> addItem -> เสียงสำเร็จหรือเสียงผิดพลาด */
 /* scanning */
 function scan(code){
  const q=(code!==undefined?String(code):$("scan").value).trim();if(!q)return;
@@ -491,12 +541,62 @@ if(touch)camMode(true);
 sc.addEventListener("click",()=>{if(sc.readOnly)openCam()});
 const ico=document.querySelector(".field svg");
 ico.style.cursor="pointer";ico.setAttribute("role","button");ico.setAttribute("aria-label","สแกนด้วยกล้อง");ico.removeAttribute("aria-hidden");ico.onclick=openCam;
+
+/* Handheld: ช่องซ่อนรับข้อมูลจากเครื่องสแกน (ไม่เด้งคีย์บอร์ด) รับได้ทั้ง key event และแบบ IME ของ Android */
+const sink=$("sink");
+let hh=false;try{hh=localStorage.getItem("ptr_hh")==="1"}catch(e){}
+$("hh").checked=hh;
+const useSink=()=>touch||hh;
+const ovOpen=()=>[...document.querySelectorAll(".ov")].some(o=>o.id!=="dg"&&o.style.display==="flex");
+let stimer=null;
+function dglog(t){
+ if($("dg").style.display!=="flex")return;
+ const l=$("dgl");l.textContent=(new Date().toISOString().slice(11,23)+" "+t+"\n"+l.textContent).slice(0,3000);
+}
+function sinkFlush(){
+ clearTimeout(stimer);
+ const v=sink.value.replace(/[\r\n\t]/g,"").trim();sink.value="";
+ if(v.length<3)return;
+ dglog("→ รับรหัส: "+v);
+ if($("dg").style.display==="flex")return;
+ if(!ovOpen())scan(v);
+}
+sink.addEventListener("input",()=>{clearTimeout(stimer);stimer=setTimeout(sinkFlush,150)}); /* ไม่มี Enter ต่อท้ายก็รับได้ (รอ 150 มิลลิวินาที) */
+sink.addEventListener("beforeinput",e=>{if(e.inputType==="insertLineBreak"||e.inputType==="insertParagraph"){e.preventDefault();sinkFlush()}});
+sink.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();sinkFlush()}});
+function keepSink(){
+ if(!useSink()||document.hidden||ovOpen())return;
+ const a=document.activeElement,t=a&&a.tagName;
+ const editing=(t==="INPUT"&&!a.readOnly&&a!==sink)||t==="TEXTAREA"||t==="SELECT";
+ if(!editing&&a!==sink)sink.focus({preventScroll:true});
+}
+setInterval(keepSink,400);
+sink.addEventListener("blur",()=>setTimeout(keepSink,100));
+document.addEventListener("pointerup",()=>setTimeout(keepSink,50));
+["keydown","keyup"].forEach(t=>document.addEventListener(t,e=>dglog(t+' key="'+e.key+'" kc='+e.keyCode+" tgt="+(e.target.id||e.target.tagName)),true));
+document.addEventListener("beforeinput",e=>dglog("beforeinput type="+e.inputType+' data="'+e.data+'" tgt='+(e.target.id||e.target.tagName)),true);
+document.addEventListener("input",e=>dglog('input data="'+(e.data||"")+'" value="'+(e.target.value||"")+'" tgt='+(e.target.id||e.target.tagName)),true);
+$("dgo").onclick=()=>{
+ $("dgl").textContent="";
+ $("dgs").textContent="โหมดรับ Handheld: "+(useSink()?"เปิด":"ปิด · ถ้าเครื่องยังไม่รับค่า ให้ติ๊กช่องด้านล่าง");
+ $("dg").style.display="flex";
+ if(useSink())sink.focus({preventScroll:true});
+};
+$("dgx").onclick=()=>{$("dg").style.display="none";keepSink()};
+$("hh").onchange=e=>{hh=e.target.checked;try{localStorage.setItem("ptr_hh",hh?"1":"0")}catch(err){}keepSink()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("dg").style.display==="flex"){$("dg").style.display="none";keepSink()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cov").style.display==="flex")closeCam()});
 $("plu").onclick=openPlu;
 document.addEventListener("keydown",e=>{const m=/^F([1-4])$/.exec(e.key);if(m){e.preventDefault();setBulk(SZ[+m[1]-1])}});
 
-/* ส่งคำขอให้ OOS: ใส่ URL เว็บแอป Google Apps Script (ลงท้าย /exec) ที่นี่ (เว้นว่าง = ปิดการส่ง) */
+/* ===== ส่งคำขอให้ OOS =====
+   NOTIFY_URL = ลิงก์เว็บแอป Google Apps Script (ลงท้าย /exec) ที่รับคำขอแล้วบันทึกลง Google Sheet + แจ้ง LINE
+   ถ้าเปลี่ยน Deployment ใหม่แล้วลิงก์เปลี่ยน ให้มาแก้ที่บรรทัดด้านล่างนี้บรรทัดเดียว
+   (เว้นว่าง "" = ปิดการส่ง ปุ่มจะเป็น "สร้างสรุปคำขอ" ให้คัดลอกข้อความไปส่งเอง) */
 const NOTIFY_URL="https://script.google.com/macros/s/AKfycby221q1TRSKRYxp4o_vBoyBiPonzE1R6pp_XcG0H4CaU_7Y13QhsZ6zu-WGGu76ysySfA/exec";
+/* notifyAdmin: รวบรวมรายการที่ส่ง (ผู้ขอ แผนก จำนวนป้าย) เป็นก้อนข้อมูล แล้ว POST ไปที่ NOTIFY_URL
+   ส่งแบบ text/plain (ไม่ตั้ง header) เพื่อไม่ให้เกิด preflight กับ Google Apps Script
+   สำเร็จ = ขึ้น "ส่งคำขอให้ OOS แล้ว ✓" / ไม่สำเร็จ = มีเสียงเตือนและข้อความแจ้ง */
 async function notifyAdmin(sel,text){
  if(!NOTIFY_URL)return;
  const by={};sel.forEach(r=>by[r.size]=(by[r.size]||0)+r.copies);
@@ -523,6 +623,7 @@ $("send").onclick=()=>{
  try{navigator.clipboard.writeText(t).then(()=>{$("hint").textContent="คัดลอกข้อความให้แล้ว ✓"},()=>{})}catch(e){}
  $("txt").select();notifyAdmin(sel,t);
 };
+/* ===== ผู้ใช้งาน: DEPTS = รายการแผนกในหน้าต่าง "ใครกำลังใช้งาน?", who = ผู้ใช้ปัจจุบัน (ชื่อ แผนก admin) ===== */
 const DEPTS=[["FRUIT & VEGETABLES","🥬"],["BUTCHERY","🥩"],["FISH","🐟"],["BAKERY","🥖"],["FROZEN","🧊"],null,["DRY FOOD","🥫"],["NON FOOD","🔌"]];
 let who={name:"",dept:""},pick="";
 try{const s=JSON.parse(localStorage.getItem("ptr_who")||"null");if(s&&s.name)who=s}catch(e){}
@@ -556,6 +657,7 @@ async function saveWho(){
 $("go").onclick=saveWho;
 $("wname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveWho()}});
 $("me").onclick=openWho;
+/* ===== เริ่มต้นการทำงาน: แสดงชื่อผู้ใช้ -> วาดรายการ -> โหลดข้อมูลสินค้าในเครื่อง -> ตรวจ items.json ใหม่จาก GitHub -> เปิดหน้าต่างเลือกผู้ใช้ ===== */
 renderMe();applyRole();drawBulk();drawRows();loadDB().then(syncRemote);openWho();
 </script>
 </body>
