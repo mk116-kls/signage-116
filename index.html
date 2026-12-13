@@ -157,7 +157,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
       <button class="sq" id="kb" type="button" title="พิมพ์รหัสเอง" aria-label="พิมพ์รหัสเอง">⌨</button>
     </div>
     <div class="status"><div aria-live="polite"><span class="dot"></span><span id="stat"></span></div>
-      <div class="impbox" id="impbox" hidden><button class="btn" id="imp" type="button">📥 นำเข้าข้อมูลสินค้า (Excel / CSV)</button><button class="btn" id="exp" type="button" style="margin-left:8px">⬇ ส่งออกไฟล์สำหรับ GitHub</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden></div></div>
+      <div class="impbox" id="impbox" hidden><button class="btn" id="imp" type="button">📥 นำเข้าข้อมูลสินค้า (Excel / CSV)</button><button class="btn" id="exp" type="button" style="margin-left:8px">⬇ items.json</button><button class="btn" id="exp2" type="button" style="margin-left:8px">⬇ version.json</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden></div></div>
   </div>
 
   <div class="card">
@@ -355,13 +355,14 @@ async function syncRemote(){
  }catch(e){dbStatus()}
 }
 function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-$("exp").onclick=()=>{
+function exportFile(which){
  if(!dbInfo){dbStatus("ยังไม่มีข้อมูลให้ส่งออก นำเข้าไฟล์ Excel ก่อน");return}
- const rows=[...B.values()],v=dbInfo.v||new Date().toISOString();
- dl("items.json",JSON.stringify({v,n:rows.length,rows}));
- setTimeout(()=>dl("version.json",JSON.stringify({v,n:rows.length})),500);
- dbStatus("ส่งออก items.json และ version.json แล้ว · นำไปอัปโหลดไว้ใน repo ข้าง index.html (ทั้ง 2 ไฟล์)");
-};
+ if(!dbInfo.v)dbInfo.v=new Date().toISOString();
+ const rows=[...B.values()],v=dbInfo.v;
+ if(which==="items"){dl("items.json",JSON.stringify({v,n:rows.length,rows}));dbStatus("ดาวน์โหลด items.json แล้ว · อย่าลืมกดดาวน์โหลด version.json ด้วย")}
+ else{dl("version.json",JSON.stringify({v,n:rows.length}));dbStatus("ดาวน์โหลด version.json แล้ว · อัปโหลดคู่กับ items.json ไว้ข้าง index.html")}
+}
+$("exp").onclick=()=>exportFile("items");$("exp2").onclick=()=>exportFile("version");
 
 /* ค้นหา: Barcode / Art No / PLU (2100 + PLU 4 หลัก + 0 อีก 13 ตัว) */
 function lookup(q,plu){
