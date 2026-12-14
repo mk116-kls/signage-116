@@ -373,15 +373,24 @@ function summary(){
 }
 
 /* database: Map ในหน่วยความจำ + เก็บถาวรใน IndexedDB */
-let B=new Map(),A=new Map(),dbInfo=null,pluFound=null;
+let B=new Map(),A=new Map(),BN=new Map(),AN=new Map(),dbList=[],dbInfo=null,pluFound=null;
+/* B=ค้นด้วยบาร์โค้ด, A=ค้นด้วย Art No, BN/AN=แบบตัดเลข 0 นำหน้า (กันกรณี Excel ตัด 0 หน้ารหัสทิ้ง), dbList=รายการทั้งหมด */
 const fmtN=n=>n.toLocaleString("th-TH");
-function setDB(list,info){B=new Map();A=new Map();for(const r of list){B.set(r[0],r);if(!A.has(r[1]))A.set(r[1],r)}dbInfo=info;dbStatus()}
+function setDB(list,info){
+ B=new Map();A=new Map();BN=new Map();AN=new Map();dbList=list;
+ const z=x=>x.replace(/^0+(?=.)/,"");
+ for(const r of list){
+  if(r[0]){B.set(r[0],r);BN.set(z(r[0]),r)}
+  if(r[1]&&!A.has(r[1])){A.set(r[1],r);if(!AN.has(z(r[1])))AN.set(z(r[1]),r)}
+ }
+ info.n=list.length;dbInfo=info;dbStatus();
+}
 function dbStatus(msg){
  $("stat").style.color="";
  const dot=document.querySelector(".dot");
  if(!dbInfo){dot.style.background="#d97706";$("stat").textContent=msg||(who.admin?"ยังไม่ได้นำเข้าฐานข้อมูลสินค้า · กดนำเข้าไฟล์ Excel/CSV (คอลัมน์ Dept no, Barcode, Art No, Descr)":"ยังไม่มีข้อมูลสินค้าในระบบ กรุณาแจ้งผู้ดูแลระบบ");return}
  dot.style.background="";
- $("stat").textContent=msg||`${who.admin?"ฐานข้อมูล":"เชื่อมต่อฐานข้อมูลแล้ว"} ${fmtN(B.size)} รายการ · ${who.admin?"นำเข้าเมื่อ":"อัปเดตล่าสุด"} ${new Date(dbInfo.at).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${dbInfo.mem&&who.admin?" · เก็บชั่วคราว (รีเฟรชแล้วหาย)":""}`;
+ $("stat").textContent=msg||`${who.admin?"ฐานข้อมูล":"เชื่อมต่อฐานข้อมูลแล้ว"} ${fmtN(dbInfo.n||B.size)} รายการ · ${who.admin?"นำเข้าเมื่อ":"อัปเดตล่าสุด"} ${new Date(dbInfo.at).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${dbInfo.mem&&who.admin?" · เก็บชั่วคราว (รีเฟรชแล้วหาย)":""}`;
 }
 /* IndexedDB: ที่เก็บข้อมูลสินค้าถาวรในเครื่อง (loadDB อ่านตอนเปิดหน้า, saveDB บันทึกหลังนำเข้า/ซิงก์) */
 const idb=()=>new Promise((res,rej)=>{try{const q=indexedDB.open("ptr_items",1);q.onupgradeneeded=()=>q.result.createObjectStore("meta");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
@@ -404,21 +413,31 @@ async function importFile(f){
   const buf=await f.arrayBuffer();let wb;
   if(/\.(csv|txt)$/i.test(f.name)){let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\ufffd"))t=new TextDecoder("windows-874").decode(buf);wb=XLSX.read(t,{type:"string",raw:true})}
   else wb=XLSX.read(buf,{type:"array",dense:true});
-  const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""});
-  let hi=-1,ib=0,ia=0,idp=-1,inn=0;
-  for(let i=0;i<Math.min(10,aoa.length);i++){
-   const h=aoa[i].map(norm);
-   const b=h.indexOf("barcode"),a=h.findIndex(x=>["artno","art","articleno"].includes(x)),n=h.findIndex(x=>["descr","description"].includes(x));
-   if(b>=0&&a>=0&&n>=0){hi=i;ib=b;ia=a;inn=n;idp=h.findIndex(x=>["deptno","dept"].includes(x));break}
-  }
-  if(hi<0){dbStatus("ไม่พบหัวคอลัมน์ Barcode / Art No / Descr ในแถวบนสุดของไฟล์");return}
-  const list=[];let bad=0;
-  for(let i=hi+1;i<aoa.length;i++){const r=aoa[i];const b=String(r[ib]).trim();if(!b)continue;if(/e\+/i.test(b))bad++;
-   list.push([b,String(r[ia]).trim(),idp>=0?String(r[idp]).trim():"",String(r[inn]).trim()])}
-  if(!list.length){dbStatus("ไม่พบข้อมูลสินค้าในไฟล์");return}
+  const list=[];let bad=0,sheets=0,noBc=0;
+   /* อ่านทุกชีตที่มีหัวคอลัมน์ Barcode / Art No / Descr (ไม่ใช่เฉพาะชีตแรก) */
+   for(const sn of wb.SheetNames){
+    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:""});
+    let hi=-1,ib=0,ia=0,idp=-1,inn=0;
+    for(let i=0;i<Math.min(10,aoa.length);i++){
+     const h=aoa[i].map(norm);
+     const b=h.indexOf("barcode"),a=h.findIndex(x=>["artno","art","articleno"].includes(x)),n=h.findIndex(x=>["descr","description"].includes(x));
+     if(b>=0&&a>=0&&n>=0){hi=i;ib=b;ia=a;inn=n;idp=h.findIndex(x=>["deptno","dept"].includes(x));break}
+    }
+    if(hi<0)continue;
+    sheets++;
+    for(let i=hi+1;i<aoa.length;i++){
+     const r=aoa[i],b=String(r[ib]).trim(),a=String(r[ia]).trim();
+     if(!b&&!a)continue;           /* ข้ามเฉพาะแถวที่ไม่มีทั้งบาร์โค้ดและ Art No */
+     if(!b)noBc++;                 /* สินค้าที่ไม่มีบาร์โค้ด ยังนำเข้า ค้นด้วย Art No ได้ */
+     if(/e\+/i.test(b))bad++;
+     list.push([b,a,idp>=0?String(r[idp]).trim():"",String(r[inn]).trim()]);
+    }
+   }
+   if(!sheets){dbStatus("ไม่พบหัวคอลัมน์ Barcode / Art No / Descr ในแถวบนสุดของไฟล์");return}
+   if(!list.length){dbStatus("ไม่พบข้อมูลสินค้าในไฟล์");return}
   const at=Date.now(),vv=new Date(at).toISOString();setDB(list,{at,file:f.name,v:vv});
   if(!(await saveDB(list,at,f.name,vv))){dbInfo.mem=true}
-  dbStatus();
+  dbStatus(`นำเข้า ${fmtN(list.length)} รายการจาก ${sheets} ชีต`+(noBc?` (ไม่มีบาร์โค้ด ${fmtN(noBc)} รายการ ค้นด้วย Art No ได้)`:""));
   if(bad)$("stat").textContent=`⚠ พบบาร์โค้ด ${fmtN(bad)} รายการที่ Excel แปลงเป็นเลข E+ (ตั้งคอลัมน์เป็น Text แล้วนำเข้าใหม่) · `+$("stat").textContent;
  }catch(e){dbStatus("อ่านไฟล์ไม่สำเร็จ: "+(e&&e.message?e.message:"รูปแบบไฟล์ไม่ถูกต้อง"))}
 }
@@ -448,7 +467,7 @@ function dl(name,text){const a=document.createElement("a");a.href=URL.createObje
 function exportFile(which){
  if(!dbInfo){dbStatus("ยังไม่มีข้อมูลให้ส่งออก นำเข้าไฟล์ Excel ก่อน");return}
  if(!dbInfo.v)dbInfo.v=new Date().toISOString();
- const rows=[...B.values()],v=dbInfo.v;
+ const rows=dbList,v=dbInfo.v;
  if(which==="items"){dl("items.json",JSON.stringify({v,n:rows.length,rows}));dbStatus("ดาวน์โหลด items.json แล้ว · อย่าลืมกดดาวน์โหลด version.json ด้วย")}
  else{dl("version.json",JSON.stringify({v,n:rows.length}));dbStatus("ดาวน์โหลด version.json แล้ว · อัปโหลดคู่กับ items.json ไว้ข้าง index.html")}
 }
@@ -457,10 +476,24 @@ $("exp").onclick=()=>exportFile("items");$("exp2").onclick=()=>exportFile("versi
 /* ค้นหา: Barcode / Art No / PLU (2100 + PLU 4 หลัก + 0 อีก 13 ตัว) */
 function lookup(q,plu){
  q=String(q).trim();if(!q)return null;
- if(!B.size)return{nodb:true};
- if(plu){const d=q.replace(/\D/g,"").slice(0,4);q="2100"+d.padStart(4,"0")+"0".repeat(13)}
- const r=B.get(q)||(plu?null:A.get(q));
- return r?{b:r[0],a:r[1],d:r[2],n:r[3]}:null;
+ if(!B.size&&!A.size)return{nodb:true};
+ const hit=r=>r?{b:r[0],a:r[1],d:r[2],n:r[3]}:null;
+ if(plu){const d=q.replace(/\D/g,"").slice(0,4);return hit(B.get("2100"+d.padStart(4,"0")+"0".repeat(13)))}
+ /* ลองหลายรูปแบบ: ค่าตรงๆ / ตัดอักขระนำหน้า (Code ID ที่เครื่องสแกนบางรุ่นเติมให้) / เฉพาะตัวเลข */
+ const cs=[q],push=x=>{if(x&&!cs.includes(x))cs.push(x)};
+ push(q.replace(/^[^0-9A-Za-z]+/,""));push(q.replace(/\D/g,""));
+ for(const c of cs){const r=B.get(c)||A.get(c);if(r)return hit(r)}
+ /* ลองแบบตัดเลข 0 นำหน้า (เช่น 012345 กับ 12345, EAN-13 ที่ขึ้นต้น 0 กับ UPC-12) */
+ const z=x=>x.replace(/^0+(?=.)/,"");
+ for(const c of cs){if(!/^\d+$/.test(c))continue;const r=BN.get(z(c))||AN.get(z(c));if(r)return hit(r)}
+ return null;
+}
+/* similar: ใช้ตอนค้นไม่พบ เสนอรายการที่เลขท้ายคล้ายกัน ช่วยดูว่ารูปแบบรหัสในฐานข้อมูลต่างจากที่สแกนอย่างไร */
+function similar(q){
+ const dg=String(q).replace(/\D/g,"");if(dg.length<5)return[];
+ const tail=dg.slice(-6),out=[];
+ for(const r of dbList){if((r[0]&&r[0].endsWith(tail))||(r[1]&&r[1].includes(dg))){out.push(r);if(out.length>=3)break}}
+ return out;
 }
 const curSize=()=>bulk||"A3";
 /* addItem: เพิ่มรายการเข้าตาราง ถ้ามี Art No เดิมอยู่แล้วจะบวกจำนวนเพิ่มแทนการเพิ่มแถวซ้ำ */
@@ -480,7 +513,7 @@ function scan(code){
  const f=lookup(q,false);
  if(f&&f.nodb){addItem(q,DEMO[q]||"",1);dbStatus(`เพิ่ม ${q} · ยังไม่มีฐานข้อมูล กรอกชื่อในแถวเอง`)}
  else if(f){beep(true);const r=addItem(f.a,f.n,1);dbStatus(`เพิ่ม Art ${f.a} · ${f.n} (รวม ${r.copies} ป้าย)`)}
- else{beep(false);dbStatus(`ไม่พบ "${q}" ในฐานข้อมูล (ค้นด้วย Barcode หรือ Art No)`);$("stat").style.color="var(--danger)"}
+ else{beep(false);const sim=similar(q);dbStatus(`ไม่พบ "${q}" ในฐานข้อมูล (ค้นด้วย Barcode หรือ Art No)`+(sim.length?" · ใกล้เคียง: "+sim.map(r=>(r[1]||r[0])+" "+r[3]).join(" / "):""));$("stat").style.color="var(--danger)"}
 if(code===undefined){$("scan").value="";$("scan").focus()}
 }
 
