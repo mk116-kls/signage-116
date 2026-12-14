@@ -676,9 +676,26 @@ function drawRequests(){
   const st=done===q.items.length?'<span class="st done">พิมพ์แล้ว</span>':(done?`<span class="st">พิมพ์แล้ว ${done}/${q.items.length}</span>`:'<span class="st">รอพิมพ์</span>');
   const who2=admin?esc(q.user)+" · "+esc(q.dept):q.items.length+" รายการ";
   const sub2=(admin?q.items.length+" รายการ · ":"")+n+" ป้าย";
-  return `<div class="rq ${openReq.has(q.id)?"open":""}" data-id="${esc(q.id)}"><div class="rqh"><b>${esc(q.time)}</b><span style="flex:1;min-width:0">${who2}<br><small style="color:var(--muted)">${sub2}</small></span>${st}<span class="arw">▾</span></div><div class="rqb">${q.items.map(i=>`<div class="rqi"><span class="sb b-${esc(i.size)}">${esc(i.size)}</span><span style="flex:1;min-width:0"><b>${esc(i.name||"-")}</b><br><small style="color:var(--muted)">${esc(i.art)}</small></span><span>×${i.copies}</span></div>`).join("")}</div></div>`}).join("");
+  /* ปุ่มของผู้ดูแล: ทำเครื่องหมายพิมพ์แล้วทั้งคำขอ (หรือยกเลิกกลับเป็นรอพิมพ์) */
+  const allDone=done===q.items.length;
+  const markBtn=admin?`<div style="padding:8px 0"><button type="button" class="btn" data-mark="${esc(q.id)}" data-to="${allDone?"รอพิมพ์":"พิมพ์แล้ว"}">${allDone?"↩ ยกเลิก (กลับเป็นรอพิมพ์)":"✓ ทำเครื่องหมายพิมพ์แล้วทั้งคำขอ"}</button></div>`:"";
+  return `<div class="rq ${openReq.has(q.id)?"open":""}" data-id="${esc(q.id)}"><div class="rqh"><b>${esc(q.time)}</b><span style="flex:1;min-width:0">${who2}<br><small style="color:var(--muted)">${sub2}</small></span>${st}<span class="arw">▾</span></div><div class="rqb">${markBtn}${q.items.map(i=>`<div class="rqi"><span class="sb b-${esc(i.size)}">${esc(i.size)}</span><span style="flex:1;min-width:0"><b>${esc(i.name||"-")}</b><br><small style="color:var(--muted)">${esc(i.art)}</small></span><span>×${i.copies}</span></div>`).join("")}</div></div>`}).join("");
+}
+/* markRequest: (ผู้ดูแล) ส่งคำสั่งให้สคริปต์เปลี่ยนสถานะทุกรายการในคำขอนั้นในชีต แล้วโหลดรายการใหม่ */
+async function markRequest(id,to,btn){
+ if(!who.admin||!NOTIFY_URL)return;
+ btn.disabled=true;$("rqmsg").textContent="กำลังบันทึกสถานะ…";
+ try{
+  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify({action:"mark",id,status:to,pin:adminPin})});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||"error");
+  beep(true);$("rqmsg").textContent="บันทึกแล้ว ✓ ("+j.updated+" รายการ → "+to+")";
+  await loadRequests(true);
+ }catch(e){btn.disabled=false;$("rqmsg").textContent="บันทึกสถานะไม่สำเร็จ ("+(e.message||e)+")";beep(false)}
 }
 $("rqlist").addEventListener("click",e=>{
+ const m=e.target.closest("[data-mark]");
+ if(m){markRequest(m.dataset.mark,m.dataset.to,m);return}
  const h=e.target.closest(".rqh");if(!h)return;
  const q=h.parentElement;q.classList.toggle("open");
  if(q.classList.contains("open"))openReq.add(q.dataset.id);else openReq.delete(q.dataset.id);
