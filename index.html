@@ -139,6 +139,21 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .chip[data-s][aria-pressed="true"],.chip[data-b][aria-pressed="true"]{background:var(--bs);border-color:var(--bs);color:#fff}
 .alink{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer;padding:0 0 12px;text-decoration:underline}
 .camview{width:100%;min-height:240px;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}
+/* รายการคำขอวันนี้: .rq = การ์ดคำขอหนึ่งใบ (กดที่หัวเพื่อกางรายการ), .rqb = รายการสินค้าในคำขอ, .sb = ป้ายขนาดสีตามขนาด, .st = ป้ายสถานะ */
+.rsum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rsum span{background:var(--head);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:.85rem}
+.rq{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:var(--surface)}
+.rqh{display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+.rqh b{background:var(--soft);color:var(--accent);border-radius:10px;padding:2px 8px;font-size:.85rem}
+.rqh .arw{color:var(--muted);transition:transform .2s}
+.rq.open .arw{transform:rotate(180deg)}
+.rqb{display:none;border-top:1px solid var(--line);padding:4px 14px;background:var(--head)}
+.rq.open .rqb{display:block}
+.rqi{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rqi:last-child{border-bottom:0}
+.sb{min-width:38px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;background:var(--bb);color:var(--bf)}
+.st{font-size:.72rem;border-radius:20px;padding:1px 8px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.st.done{background:var(--okbg);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -201,6 +216,16 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
       <textarea id="txt" readonly></textarea>
       <div class="hint" id="hint">เลือกข้อความแล้วคัดลอกไปส่งต่อได้เลย</div>
     </div>
+  </div>
+  <!-- การ์ดที่ 3: คำขอวันนี้ — ผู้ดูแลเห็นของทุกคน / ผู้ใช้เห็นเฉพาะของตัวเอง กดที่คำขอเพื่อดูรายการสินค้าและขนาด (เริ่มวันใหม่รายการจะว่างเอง) -->
+  <div class="card" id="rqcard" hidden>
+    <div class="bar">
+      <div class="ttl"><h3 id="rqt">คำขอวันนี้</h3><span class="pill" id="rqp1">0 คำขอ</span><span class="pill" id="rqp2">0 ป้าย</span></div>
+      <div class="right"><span class="hint" id="rqdate" style="margin:0"></span><button class="btn" id="rqr" type="button">↻ รีเฟรช</button></div>
+    </div>
+    <div class="rsum" id="rqsum"></div>
+    <div id="rqlist"></div>
+    <div class="hint" id="rqmsg"></div>
   </div>
 </div>
 
@@ -274,7 +299,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
    1) ข้อมูลตั้งต้นและตัวแปรสถานะ     2) วาดรายการรอพิมพ์ + ปุ่มเลือกขนาด + จำนวน
    3) ฐานข้อมูลสินค้า (IndexedDB)      4) นำเข้า Excel (ผู้ดูแล) + ซิงก์ items.json จาก GitHub
    5) ค้นหา Barcode/Art No/PLU          6) สแกน: ช่องพิมพ์ / Handheld / กล้อง / หน้าต่าง PLU
-   7) เสียงแจ้งเตือน                    8) ส่งคำขอให้ OOS (Google Apps Script)
+   7) เสียงแจ้งเตือน                    8) ส่งคำขอให้ OOS + รายการคำขอวันนี้ (Google Apps Script)
    9) ผู้ใช้งาน/ผู้ดูแลระบบ (ชื่อ แผนก User+PIN)   10) เริ่มต้นการทำงาน (บรรทัดสุดท้าย)
    ===================================================================== */
 /* SZ = รายการขนาดป้ายที่มีให้เลือก */
@@ -594,26 +619,88 @@ document.addEventListener("keydown",e=>{const m=/^F([1-4])$/.exec(e.key);if(m){e
    ถ้าเปลี่ยน Deployment ใหม่แล้วลิงก์เปลี่ยน ให้มาแก้ที่บรรทัดด้านล่างนี้บรรทัดเดียว
    (เว้นว่าง "" = ปิดการส่ง ปุ่มจะเป็น "สร้างสรุปคำขอ" ให้คัดลอกข้อความไปส่งเอง) */
 const NOTIFY_URL="https://script.google.com/macros/s/AKfycby221q1TRSKRYxp4o_vBoyBiPonzE1R6pp_XcG0H4CaU_7Y13QhsZ6zu-WGGu76ysySfA/exec";
-/* notifyAdmin: รวบรวมรายการที่ส่ง (ผู้ขอ แผนก จำนวนป้าย) เป็นก้อนข้อมูล แล้ว POST ไปที่ NOTIFY_URL
+/* notifyAdmin: รวบรวมรายการที่ขอ (ผู้ขอ แผนก ขนาด จำนวน) แล้ว POST ไปที่ NOTIFY_URL
    ส่งแบบ text/plain (ไม่ตั้ง header) เพื่อไม่ให้เกิด preflight กับ Google Apps Script
-   สำเร็จ = ขึ้น "ส่งคำขอให้ OOS แล้ว ✓" / ไม่สำเร็จ = มีเสียงเตือนและข้อความแจ้ง */
-async function notifyAdmin(sel,text){
+   สำเร็จ = ล้างรายการรอพิมพ์ + เสียงสำเร็จ + โหลดรายการคำขอวันนี้ใหม่ / ไม่สำเร็จ = เสียงเตือน (รายการยังอยู่ ไม่หาย) */
+async function notifyAdmin(sel){
  if(!NOTIFY_URL)return;
  const by={};sel.forEach(r=>by[r.size]=(by[r.size]||0)+r.copies);
- const payload={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),branch:"กาฬสินธุ์",user:who.name,dept:who.dept,total:Object.values(by).reduce((a,b)=>a+b,0),bySize:by,items:sel.map(r=>({art:r.code,name:r.name,size:r.size,copies:r.copies})),text};
- $("send").disabled=true;
+ const total=Object.values(by).reduce((a,b)=>a+b,0);
+ const text="คำขอป้ายราคา · สาขากาฬสินธุ์\nผู้ขอ: "+who.name+" · "+who.dept+"\n"+"-".repeat(28)+"\n"+sel.map((r,i)=>`${i+1}. [${r.code||"-"}] ${r.name||"-"} | ${r.size} x ${r.copies}`).join("\n")+"\n"+"-".repeat(28)+"\nสรุป: "+SZ.filter(s=>by[s]).map(s=>s+" "+by[s]+" แผ่น").join(", ");
+ const payload={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),branch:"กาฬสินธุ์",user:who.name,dept:who.dept,total,bySize:by,items:sel.map(r=>({art:r.code,name:r.name,size:r.size,copies:r.copies})),text};
+ $("send").disabled=true;$("rqmsg").textContent="กำลังส่งคำขอ…";
  try{
-  /* ส่งเป็น text/plain (ไม่ตั้ง header) เพื่อไม่ให้เกิด preflight กับ Google Apps Script */
   const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify(payload)});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||"error");
-  $("hint").textContent="ส่งคำขอให้ OOS แล้ว ✓ (รหัสคำขอ "+payload.id+")";
- }catch(e){$("hint").textContent="ส่งคำขอไม่สำเร็จหรือยืนยันผลไม่ได้ · ตรวจในชีตก่อนส่งซ้ำ หรือคัดลอกข้อความด้านบนส่งทางอื่น";beep(false)}
+  rows=[];drawRows();beep(true);
+  $("rqmsg").textContent="ส่งคำขอให้ OOS แล้ว ✓ (รหัสคำขอ "+payload.id+")";
+  loadRequests(true);
+ }catch(e){$("rqmsg").textContent="ส่งคำขอไม่สำเร็จหรือยืนยันผลไม่ได้ · ตรวจในรายการคำขอวันนี้ก่อนส่งซ้ำ";beep(false)}
  $("send").disabled=false;
 }
+
+/* ===== คำขอวันนี้ (ดึงจาก Google Sheet ผ่าน Apps Script) =====
+   ผู้ดูแล: เห็นคำขอของทุกคนในวันนี้ (สคริปต์ฝั่งเซิร์ฟเวอร์ตรวจ PIN ผู้ดูแลอีกชั้น)
+   ผู้ใช้ทั่วไป: เห็นเฉพาะคำขอที่ชื่อ+แผนกตรงกับตัวเอง
+   เริ่มวันใหม่ (เวลาไทย) รายการจะว่างเอง เพราะสคริปต์ส่งมาเฉพาะคำขอของ "วันนี้" */
+let adminPin="",signedIn=false,reqData=[];
+const openReq=new Set(); /* เก็บรหัสคำขอที่กางดูอยู่ ไม่ให้ยุบเองตอนรีเฟรช */
+const thDate=()=>new Date().toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Bangkok"});
+async function loadRequests(quiet){
+ if(!NOTIFY_URL||!signedIn)return;
+ if(!quiet)$("rqmsg").textContent="กำลังโหลด…";
+ try{
+  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify({action:"list",scope:who.admin?"all":"mine",user:who.name,dept:who.dept,pin:who.admin?adminPin:""})});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||"error");
+  reqData=j.requests||[];
+  if(!quiet)$("rqmsg").textContent="อัปเดตล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
+  drawRequests();
+ }catch(e){$("rqmsg").textContent="โหลดรายการคำขอไม่สำเร็จ ("+(e.message||e)+") · กดรีเฟรชอีกครั้ง"}
+}
+/* drawRequests: วาดสรุปประจำวัน (จำนวนคำขอ/ป้าย แยกขนาด) และการ์ดคำขอแต่ละใบ */
+function drawRequests(){
+ const admin=!!who.admin;
+ $("rqcard").hidden=!NOTIFY_URL||!signedIn;
+ $("rqt").textContent=admin?"คำขอวันนี้ (ทุกคน)":"คำขอของฉันวันนี้";
+ $("rqdate").textContent=thDate();
+ const by={},people=new Set();let total=0;
+ reqData.forEach(q=>{people.add(q.user+"|"+q.dept);q.items.forEach(i=>{by[i.size]=(by[i.size]||0)+i.copies;total+=i.copies})});
+ $("rqp1").textContent=reqData.length+" คำขอ";$("rqp2").textContent=total+" ป้าย";
+ $("rqsum").innerHTML=(admin&&reqData.length?`<span>ผู้ขอ ${people.size} คน</span>`:"")+SZ.filter(s=>by[s]).map(s=>`<span>${s}: ${by[s]} แผ่น</span>`).join("");
+ const el=$("rqlist");
+ if(!reqData.length){el.innerHTML='<div class="empty">'+(admin?"วันนี้ยังไม่มีคำขอ":"วันนี้คุณยังไม่ได้ส่งคำขอ")+'</div>';return}
+ el.innerHTML=reqData.map(q=>{
+  const n=q.items.reduce((a,i)=>a+i.copies,0),done=q.items.filter(i=>i.status==="พิมพ์แล้ว").length;
+  const st=done===q.items.length?'<span class="st done">พิมพ์แล้ว</span>':(done?`<span class="st">พิมพ์แล้ว ${done}/${q.items.length}</span>`:'<span class="st">รอพิมพ์</span>');
+  const who2=admin?esc(q.user)+" · "+esc(q.dept):q.items.length+" รายการ";
+  const sub2=(admin?q.items.length+" รายการ · ":"")+n+" ป้าย";
+  return `<div class="rq ${openReq.has(q.id)?"open":""}" data-id="${esc(q.id)}"><div class="rqh"><b>${esc(q.time)}</b><span style="flex:1;min-width:0">${who2}<br><small style="color:var(--muted)">${sub2}</small></span>${st}<span class="arw">▾</span></div><div class="rqb">${q.items.map(i=>`<div class="rqi"><span class="sb b-${esc(i.size)}">${esc(i.size)}</span><span style="flex:1;min-width:0"><b>${esc(i.name||"-")}</b><br><small style="color:var(--muted)">${esc(i.art)}</small></span><span>×${i.copies}</span></div>`).join("")}</div></div>`}).join("");
+}
+$("rqlist").addEventListener("click",e=>{
+ const h=e.target.closest(".rqh");if(!h)return;
+ const q=h.parentElement;q.classList.toggle("open");
+ if(q.classList.contains("open"))openReq.add(q.dataset.id);else openReq.delete(q.dataset.id);
+});
+$("rqr").onclick=()=>loadRequests();
+/* รีเฟรชอัตโนมัติทุก 45 วินาที และเมื่อกลับมาเปิดแท็บ / ถ้าข้ามวัน (เวลาไทย) จะล้างรายการรอพิมพ์และรายการคำขอทั้งหมด */
+const dayKey=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"});
+let lastDay=dayKey();
+setInterval(()=>{
+ if(document.hidden)return;
+ if(dayKey()!==lastDay){lastDay=dayKey();rows=[];drawRows();reqData=[];openReq.clear();drawRequests()}
+ loadRequests(true);
+},45000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("who").style.display!=="flex")loadRequests(true)});
 if(NOTIFY_URL)$("send").textContent="ส่งคำขอให้ OOS";
 $("send").onclick=()=>{
  const sel=rows.filter(r=>r.on);
+ /* ถ้าตั้ง NOTIFY_URL แล้ว: ส่งตรงไปที่ชีต ไม่ต้องแสดงกล่องข้อความสรุป (ดูผลที่การ์ดคำขอวันนี้) */
+ if(NOTIFY_URL){
+  if(!sel.length){$("rqmsg").textContent="ยังไม่มีรายการให้ส่ง";beep(false);return}
+  notifyAdmin(sel);return;
+ }
  if(!sel.length){$("out").style.display="block";$("txt").value="ยังไม่ได้เลือกรายการ";return}
  let t="คำขอป้ายราคา · สาขากาฬสินธุ์\nผู้ขอ: "+(who.name||"-")+" · "+(who.dept||"-")+"\n"+"-".repeat(28)+"\n";
  sel.forEach((r,i)=>{t+=`${i+1}. [${r.code||"-"}] ${r.name||"-"} | ${r.size} x ${r.copies}\n`});
@@ -621,7 +708,7 @@ $("send").onclick=()=>{
  t+="-".repeat(28)+"\nสรุป: "+SZ.filter(s=>by[s]).map(s=>s+" "+by[s]+" แผ่น").join(", ");
  $("txt").value=t;$("out").style.display="block";
  try{navigator.clipboard.writeText(t).then(()=>{$("hint").textContent="คัดลอกข้อความให้แล้ว ✓"},()=>{})}catch(e){}
- $("txt").select();notifyAdmin(sel,t);
+ $("txt").select();notifyAdmin(sel);
 };
 /* ===== ผู้ใช้งาน: DEPTS = รายการแผนกในหน้าต่าง "ใครกำลังใช้งาน?", who = ผู้ใช้ปัจจุบัน (ชื่อ แผนก admin) ===== */
 const DEPTS=[["FRUIT & VEGETABLES","🥬"],["BUTCHERY","🥩"],["FISH","🐟"],["BAKERY","🥖"],["FROZEN","🧊"],null,["DRY FOOD","🥫"],["NON FOOD","🔌"]];
@@ -643,15 +730,15 @@ async function saveWho(){
   const u=$("auser").value.trim().toLowerCase(),pin=$("apin").value;
   let h="";try{h=await sha("ptr-admin:"+u+":"+pin)}catch(e){}
   if(h!==ADMIN_HASH){$("werr").textContent="User หรือ PIN ไม่ถูกต้อง เข้าสู่ระบบผู้ดูแลไม่ได้";return}
-  who={name:"Admin",dept:"ADMIN",admin:true};
+  adminPin=pin;who={name:"Admin",dept:"ADMIN",admin:true};
  }else{
   const name=$("wname").value.trim();
   if(!name){$("werr").textContent="กรุณาใส่ชื่อ";return}
   if(!pick){$("werr").textContent="กรุณาเลือกแผนก";return}
-  who={name,dept:pick,admin:false};
+  adminPin="";who={name,dept:pick,admin:false};
   try{localStorage.setItem("ptr_who",JSON.stringify({name,dept:pick}))}catch(e){}
  }
- renderMe();applyRole();$("who").style.display="none";$("scan").focus();
+ signedIn=true;renderMe();applyRole();reqData=[];openReq.clear();drawRequests();loadRequests();$("who").style.display="none";$("scan").focus();
 }
 ["auser","apin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveWho()}}));
 $("go").onclick=saveWho;
