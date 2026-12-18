@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai"
 .btn.danger{color:var(--danger);border-color:var(--danger)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .table{border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.grid{display:grid;grid-template-columns:52px minmax(0,1fr) 120px 150px 44px;align-items:center;gap:8px;padding:10px 14px}
+.grid{display:grid;grid-template-columns:52px minmax(0,1fr) 210px 150px 44px;align-items:center;gap:8px;padding:10px 14px}
 .th{background:var(--head);font-size:.8rem;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
 .tr{border-bottom:1px solid var(--line);transition:background .6s}
 .tr:last-child{border-bottom:0}
@@ -56,7 +56,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .in{width:100%;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;padding:4px 6px;border-radius:8px}
 .in:hover,.in:focus{border-color:var(--line);background:var(--bg);outline:none}
 .in.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:.9rem}
-.chips{display:grid;grid-template-columns:repeat(2,34px);gap:6px;justify-content:center}
+.chips{display:flex;flex-direction:column;gap:6px;align-items:center}
 /* ปุ่มเลือกขนาด A3-A6: ปกติสีขาว เมื่อเลือกจะเปลี่ยนเป็นสีของขนาดนั้น */
 .chip{width:34px;height:34px;padding:0;border:1px solid var(--line);background:var(--chip);color:var(--muted);border-radius:8px;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -78,7 +78,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
  .scanrow{flex-wrap:wrap}.field{flex-basis:100%}
  .grid{grid-template-columns:52px minmax(0,1fr) 40px;grid-template-areas:"bd pd dl" "sz sz sz" "cp cp cp";row-gap:8px}
  .grid>.ck{grid-area:ck}.grid>.bd{grid-area:bd}.grid>.pd{grid-area:pd}.grid>.sz{grid-area:sz}.grid>.cp{grid-area:cp}.grid>.dl{grid-area:dl}
- .chips{grid-template-columns:repeat(4,34px);justify-content:start}
+ .chips{align-items:flex-start}
  .tr .step{justify-content:start}
  .lbl{display:block;font-size:.75rem;color:var(--muted);margin-bottom:2px}
 }
@@ -154,6 +154,37 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .sb{min-width:38px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;background:var(--bb);color:var(--bf)}
 .st{font-size:.72rem;border-radius:20px;padding:1px 8px;background:var(--soft);color:var(--accent);white-space:nowrap}
 .st.done{background:var(--okbg);color:var(--ok)}
+/* รูปแบบป้ายรวม: .fsel = เมนูเลือกรูปแบบ, .tag = กลุ่มป้ายรวมหลาย Art No, .thd = หัวกลุ่ม (ป้ายที่ N · F8 · ว่าง k ช่อง), สี b-F8 ฯลฯ ตามขนาดกระดาษ */
+.fsel{width:100%;margin-top:6px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--muted);font:inherit;font-size:.72rem;padding:0 4px}
+.bulk .fsel{width:auto;margin:0;height:38px;font-size:.8rem}
+#bulk{flex-wrap:wrap}
+.tag{border-left:4px solid var(--bf);border-bottom:1px solid var(--line)}
+.tag:last-child{border-bottom:0}
+.tag .tr:last-child{border-bottom:0}
+.thd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--bb);color:var(--bf);font-size:.85rem}
+.thd .warn{background:#fff3cd;color:#8a5a00;border-radius:20px;padding:0 10px;font-size:.75rem;font-weight:600}
+.thd .okp{background:var(--okbg);color:var(--ok);border-radius:20px;padding:0 10px;font-size:.75rem;font-weight:600}
+.same{color:var(--muted);font-size:.78rem}
+/* ปุ่มรูปแบบ 2 กลุ่ม (.cg): A3-A6 / F8 F4 F5 2A3 — ปุ่มรวมมีสีตามขนาดกระดาษเมื่อถูกเลือก */
+.cg{display:flex;gap:6px}
+.chip small{display:block;font-size:.58rem;line-height:1;font-weight:600}
+.bulk .chip small{font-size:.62rem}
+.bulk #bulk{gap:6px 12px}
+/* ปุ่มป้ายรวมแสดงชื่อเต็มพร้อมกระดาษ เช่น "F8 (A4)" จึงกว้างกว่าปุ่ม A3-A6 */
+.chip.wide{width:auto;min-width:34px;padding:0 8px;font-size:.72rem;white-space:nowrap}
+.bulk .chip.wide{width:auto;font-size:.78rem}
+.cg{flex-wrap:wrap;justify-content:center}
+/* สีแยกตามรูปแบบป้ายรวม: F8 เขียวน้ำทะเล / F4 ชมพู / F5 (A4) เหลืองทอง / F5 (A3) แดง / 2A3 เทาเข้ม (--bb พื้นอ่อน --bf ตัวอักษร --bs สีเมื่อเลือก) */
+.b-F8,.chip[data-s="F8"],.chip[data-b="F8"]{--bb:#ccfbf1;--bf:#0f766e;--bs:#0d9488}
+.b-F4,.chip[data-s="F4"],.chip[data-b="F4"]{--bb:#fce7f3;--bf:#be185d;--bs:#db2777}
+.b-F5A4,.chip[data-s="F5A4"],.chip[data-b="F5A4"]{--bb:#fef3c7;--bf:#a16207;--bs:#ca8a04}
+.b-F5A3,.chip[data-s="F5A3"],.chip[data-b="F5A3"]{--bb:#fee2e2;--bf:#b91c1c;--bs:#dc2626}
+.b-2A3,.chip[data-s="2A3"],.chip[data-b="2A3"]{--bb:#e2e8f0;--bf:#334155;--bs:#475569}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-F8,:root:not([data-theme="light"]) .chip[data-s="F8"],:root:not([data-theme="light"]) .chip[data-b="F8"]{--bb:#123a36;--bf:#5eead4}:root:not([data-theme="light"]) .b-F4,:root:not([data-theme="light"]) .chip[data-s="F4"],:root:not([data-theme="light"]) .chip[data-b="F4"]{--bb:#4a1d33;--bf:#f9a8d4}:root:not([data-theme="light"]) .b-F5A4,:root:not([data-theme="light"]) .chip[data-s="F5A4"],:root:not([data-theme="light"]) .chip[data-b="F5A4"]{--bb:#3d3010;--bf:#fcd34d}:root:not([data-theme="light"]) .b-F5A3,:root:not([data-theme="light"]) .chip[data-s="F5A3"],:root:not([data-theme="light"]) .chip[data-b="F5A3"]{--bb:#4a1c1c;--bf:#fca5a5}:root:not([data-theme="light"]) .b-2A3,:root:not([data-theme="light"]) .chip[data-s="2A3"],:root:not([data-theme="light"]) .chip[data-b="2A3"]{--bb:#263043;--bf:#cbd5e1}}
+:root[data-theme="dark"] .b-F8,:root[data-theme="dark"] .chip[data-s="F8"],:root[data-theme="dark"] .chip[data-b="F8"]{--bb:#123a36;--bf:#5eead4}:root[data-theme="dark"] .b-F4,:root[data-theme="dark"] .chip[data-s="F4"],:root[data-theme="dark"] .chip[data-b="F4"]{--bb:#4a1d33;--bf:#f9a8d4}:root[data-theme="dark"] .b-F5A4,:root[data-theme="dark"] .chip[data-s="F5A4"],:root[data-theme="dark"] .chip[data-b="F5A4"]{--bb:#3d3010;--bf:#fcd34d}:root[data-theme="dark"] .b-F5A3,:root[data-theme="dark"] .chip[data-s="F5A3"],:root[data-theme="dark"] .chip[data-b="F5A3"]{--bb:#4a1c1c;--bf:#fca5a5}:root[data-theme="dark"] .b-2A3,:root[data-theme="dark"] .chip[data-s="2A3"],:root[data-theme="dark"] .chip[data-b="2A3"]{--bb:#263043;--bf:#cbd5e1}
+/* ปุ่มป้ายรวม: ก่อนเลือกเป็นพื้นขาวแต่ตัวอักษรและขอบเป็นสีของรูปแบบนั้น เลือกแล้วพื้นเต็มสี */
+.chip.wide[data-s],.chip.wide[data-b]{color:var(--bf);border-color:var(--bs)}
+.chip.wide[data-s][aria-pressed="true"],.chip.wide[data-b][aria-pressed="true"]{background:var(--bs);border-color:var(--bs);color:#fff}
 </style>
 </head>
 <body>
@@ -304,6 +335,18 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
    ===================================================================== */
 /* SZ = รายการขนาดป้ายที่มีให้เลือก */
 const SZ=["A3","A4","A5","A6"];
+/* ===== รูปแบบป้าย =====
+   SZ    = ป้ายใบเดียว (1 Art No ต่อ 1 ป้าย) ตามขนาดกระดาษ
+   MULTI = ป้ายรวมหลาย Art No ในใบเดียว: n = จำนวนช่อง (Art No ต่อป้าย), p = ขนาดกระดาษที่พิมพ์, l = ชื่อสั้น, full = ชื่อเต็ม
+   F8 = A4 มี 4 Art No / F4 = A4 มี 3 Art No / F5 = A4 หรือ A3 มี 2 Art No / 2A3 = A3 มี 2 Art No */
+const MULTI=["F8","F4","F5A4","F5A3","2A3"];
+const FMT={
+ A3:{l:"A3",p:"A3",n:1,full:"A3"},A4:{l:"A4",p:"A4",n:1,full:"A4"},A5:{l:"A5",p:"A5",n:1,full:"A5"},A6:{l:"A6",p:"A6",n:1,full:"A6"},
+ F5A3:{l:"F5",p:"A3",n:2,full:"F5 (A3)"},"2A3":{l:"2A3",p:"A3",n:2,full:"2A3 (A3)"},
+ F5A4:{l:"F5",p:"A4",n:2,full:"F5 (A4)"},F4:{l:"F4",p:"A4",n:3,full:"F4 (A4)"},F8:{l:"F8",p:"A4",n:4,full:"F8 (A4)"}
+};
+const ALLF=[...SZ,...MULTI];
+const FKEY=Object.fromEntries(Object.entries(FMT).map(([k,v])=>[v.full,k])); /* ชื่อเต็ม -> รหัสรูปแบบ (ใช้กำหนดสีในรายการคำขอวันนี้) */
 /* DEMO = ชื่อสินค้าตัวอย่าง 4 รายการ ใช้เติมชื่อให้เฉพาะตอนยังไม่ได้นำเข้าฐานข้อมูลจริง (ไม่ได้ใส่ลงรายการรอพิมพ์เอง) */
 const DEMO={"162825":"เฟรนโลฟ 270 กรัม","159466":"ขนมปังเวียนนา 250กรัม","260935":"สวิสโรลคอฟฟี่ 70 ก. X 8 ชิ้นX1","102024":"ส.ขอนแก่น ไส้กรอกอีสานสด 900 ก.X1"};
 /* ตัวแปรสถานะ: uid=รหัสแถวถัดไป, bulk=ขนาดที่เลือกทั้งหมด, rows=รายการรอพิมพ์ทั้งหมด (แต่ละแถวมี code ชื่อ ขนาด จำนวน) */
@@ -312,7 +355,13 @@ let rows=[]; /* เริ่มต้นเป็นรายการว่า�
 /* ฟังก์ชันช่วยเล็กๆ: $ = ดึงองค์ประกอบด้วย id, esc = แปลงอักขระพิเศษกันโค้ดแทรก, chips = สร้างปุ่ม A3-A6 */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const chips=(cur,attr)=>SZ.map(s=>`<button type="button" class="chip" ${attr}="${s}" aria-pressed="${s===cur}">${s}</button>`).join("");
+/* chips: ปุ่มเลือกรูปแบบป้าย 3 แถว — A3-A6 (ป้ายใบเดียว) / F8 F4 F5 ของกระดาษ A4 / F5 2A3 ของกระดาษ A3 (ป้ายรวมหลาย Art No)
+   ใช้ทั้งหน้าแถว (attr=data-s) และแผง "ขนาดทั้งหมด" (attr=data-b) ปุ่มที่เลือกจะเป็นสีตามขนาดกระดาษ */
+const chips=(cur,attr)=>{
+ const b=(k,w)=>`<button type="button" class="chip${w?" wide":""}" ${attr}="${k}" aria-pressed="${k===cur}" aria-label="${FMT[k].full}">${w?FMT[k].full:k}</button>`;
+ const grp=p=>MULTI.filter(k=>FMT[k].p===p).map(k=>b(k,true)).join("");
+ return `<div class="cg">${SZ.map(k=>b(k,false)).join("")}</div><div class="cg">${grp("A4")}</div><div class="cg">${grp("A3")}</div>`;
+};
 
 /* ปุ่ม "ขนาดทั้งหมด": กดแล้วทุกรายการเปลี่ยนเป็นขนาดนั้น (setBulk) */
 function drawBulk(){
@@ -322,17 +371,59 @@ function drawBulk(){
 function setBulk(s){bulk=s;rows.forEach(r=>r.size=s);drawBulk();drawRows()}
 
 /* drawRows: วาดตารางรายการรอพิมพ์ใหม่ทั้งหมดจากตัวแปร rows (เรียกทุกครั้งที่ข้อมูลเปลี่ยน) */
+/* buildUnits: จัดรายการเป็น "หน่วยพิมพ์" — ป้ายใบเดียว (row) หรือป้ายรวมหลายช่อง (tag)
+   ป้ายรวม: แถวที่ใช้รูปแบบเดียวกันถูกจัดเข้าป้ายตามลำดับที่สแกน ทีละ n ตัว (F8=4, F4=3, F5/2A3=2)
+   จำนวนแผ่นของป้ายรวม = จำนวนของแถวแรกในป้ายนั้น (ซิงก์ให้ทุกแถวในป้ายเท่ากัน) */
+function buildUnits(){
+ const units=[],cnt={},tags={};
+ rows.forEach(r=>{
+  const f=FMT[r.size]||FMT.A3;
+  if(f.n===1){units.push({t:"row",r});return}
+  const i=cnt[r.size]||0;cnt[r.size]=i+1;
+  const key=r.size+"#"+Math.floor(i/f.n);
+  let u=tags[key];
+  if(!u){u=tags[key]={t:"tag",fmt:r.size,f,no:0,rows:[]};units.push(u)}
+  u.rows.push(r);
+ });
+ let n=0;
+ units.forEach(u=>{if(u.t==="tag"){u.no=++n;const c=u.rows[0].copies;u.rows.forEach(x=>x.copies=c)}});
+ return units;
+}
+/* setCopies: ปรับจำนวนแผ่น — ป้ายรวมปรับทั้งป้าย (ทุกแถวในป้ายเดียวกัน) */
+function setCopies(r,v){
+ v=Math.max(1,Math.min(999,v));
+ if((FMT[r.size]||FMT.A3).n>1){const u=buildUnits().find(x=>x.t==="tag"&&x.rows.includes(r));if(u){u.rows.forEach(x=>x.copies=v);return}}
+ r.copies=v;
+}
+/* sheetsBy: นับ "แผ่นที่ต้องพิมพ์" แยกตามรูปแบบ (ป้ายรวม 1 ป้าย = 1 แผ่น × จำนวน) */
+function sheetsBy(){
+ const by={};
+ buildUnits().forEach(u=>{
+  if(u.t==="row"){if(u.r.on)by[u.r.size]=(by[u.r.size]||0)+u.r.copies}
+  else by[u.fmt]=(by[u.fmt]||0)+u.rows[0].copies;
+ });
+ return by;
+}
+/* rowHtml: HTML ของแถวสินค้าหนึ่งแถว (k = ลำดับช่องในป้ายรวม) */
+function rowHtml(r,k){
+ const f=FMT[r.size]||FMT.A3,multi=f.n>1,first=!multi||k===0;
+ const badge=multi?`<b>${f.l}</b><small>${k+1}/${f.n}</small>`:`<b>${r.size}</b><small>×${r.copies}</small>`;
+ const cp=first?`<div class="lbl">${multi?"จำนวนแผ่น (ทั้งป้าย)":"จำนวน"}</div><div class="step"><button type="button" data-d="-1" ${r.copies<=1?"disabled":""} aria-label="ลด">−</button><b>${r.copies}</b><button type="button" data-d="1" aria-label="เพิ่ม">+</button></div>`:`<span class="same">ร่วมป้ายเดียวกัน</span>`;
+ return `
+  <div class="grid tr ${r.on?"":"off"} ${r.id===flashId?"flash":""}" data-id="${r.id}">
+   <div class="bd"><div class="bg b-${r.size}">${badge}</div></div>
+   <div class="pd"><input class="in nm" data-f="name" value="${esc(r.name)}" placeholder="ชื่อสินค้า (กรอกเอง)"><input class="in code" data-f="code" value="${esc(r.code)}" placeholder="รหัสสินค้า"></div>
+   <div class="sz"><div class="lbl">ขนาด</div><div class="chips">${chips(r.size,"data-s")}</div></div>
+   <div class="cp">${cp}</div>
+   <div class="dl"><button class="del" type="button" data-del aria-label="ลบรายการ">🗑</button></div>
+  </div>`;
+}
+/* drawRows: วาดตารางรายการรอพิมพ์ใหม่ทั้งหมด (ป้ายรวมแสดงเป็นกลุ่มพร้อมหัว "ป้ายที่ N · F8 · 3/4 ช่อง · ว่าง 1 ช่อง") */
 function drawRows(){
  const el=$("rows");
  if(!rows.length){el.innerHTML='<div class="empty">ยังไม่มีรายการ ยิงบาร์โค้ดหรือพิมพ์รหัสด้านบนเพื่อเริ่ม</div>';summary();return}
- el.innerHTML=rows.map(r=>`
- <div class="grid tr ${r.on?"":"off"} ${r.id===flashId?"flash":""}" data-id="${r.id}">
-  <div class="bd"><div class="bg b-${r.size}"><b>${r.size}</b><small>×${r.copies}</small></div></div>
-  <div class="pd"><input class="in nm" data-f="name" value="${esc(r.name)}" placeholder="ชื่อสินค้า (กรอกเอง)"><input class="in code" data-f="code" value="${esc(r.code)}" placeholder="รหัสสินค้า"></div>
-  <div class="sz"><div class="lbl">ขนาด</div><div class="chips">${chips(r.size,"data-s")}</div></div>
-  <div class="cp"><div class="lbl">จำนวน</div><div class="step"><button type="button" data-d="-1" ${r.copies<=1?"disabled":""} aria-label="ลด">−</button><b>${r.copies}</b><button type="button" data-d="1" aria-label="เพิ่ม">+</button></div></div>
-  <div class="dl"><button class="del" type="button" data-del aria-label="ลบรายการ">🗑</button></div>
- </div>`).join("");
+ const thd=u=>{const e=u.f.n-u.rows.length;return `<div class="thd"><b>ป้ายที่ ${u.no}</b><span>${u.f.full} · ${u.rows.length}/${u.f.n} ช่อง</span>${e>0?`<span class="warn">ว่าง ${e} ช่อง</span>`:'<span class="okp">ครบ</span>'}</div>`};
+ el.innerHTML=buildUnits().map(u=>u.t==="row"?rowHtml(u.r,0):`<div class="tag b-${u.fmt}">${thd(u)}${u.rows.map((r,k)=>rowHtml(r,k)).join("")}</div>`).join("");
  if(flashId){setTimeout(()=>{flashId=0;const f=el.querySelector(".flash");if(f)f.classList.remove("flash")},700)}
  summary();
 }
@@ -348,28 +439,34 @@ $("rows").addEventListener("click",e=>{
  const row=e.target.closest(".tr"),t=e.target.closest("button");if(!row||!t)return;
  const r=rows.find(x=>x.id==row.dataset.id);
  if(t.dataset.s){r.size=t.dataset.s;bulk=rows.every(x=>x.size===r.size)?r.size:null;drawBulk();drawRows()}
- else if(t.dataset.d){r.copies=Math.max(1,Math.min(999,r.copies+ +t.dataset.d));drawRows()}
+ else if(t.dataset.d){setCopies(r,r.copies+ +t.dataset.d);drawRows()}
  else if("del" in t.dataset){rows=rows.filter(x=>x!==r);drawRows()}
 });
 
 /* ปุ่ม "ล้างทั้งหมด": เปิดหน้าต่างยืนยันก่อน แล้วค่อยลบ (cyes = ยืนยัน, cno = ยกเลิก) */
+/* askConfirm: หน้าต่างยืนยันกลางที่ใช้ซ้ำได้ (ล้างทั้งหมด / ส่งทั้งที่ป้ายยังไม่เต็ม) */
+let cfmAct=null;
+function askConfirm(title,msg,okText,danger,act){
+ $("cft").textContent=title;$("cmsg").textContent=msg;$("cyes").textContent=okText;cfmAct=act;
+ const y=$("cyes");
+ y.style.background=danger?"var(--danger)":"var(--accent)";y.style.borderColor=danger?"var(--danger)":"var(--accent)";y.style.color=danger?"#fff":"var(--accent-ink)";
+ $("cfm").style.display="flex";$("cno").focus();
+}
+/* ปุ่ม "ล้างทั้งหมด": ถามยืนยันก่อน แล้วค่อยลบ */
 $("clear").onclick=()=>{
  if(!rows.length)return;
- $("cmsg").textContent=`จะลบทั้งหมด ${rows.length} รายการออกจากรายการรอพิมพ์ และไม่สามารถย้อนกลับได้`;
- $("cfm").style.display="flex";$("cno").focus();
+ askConfirm("ล้างรายการทั้งหมด?",`จะลบทั้งหมด ${rows.length} รายการออกจากรายการรอพิมพ์ และไม่สามารถย้อนกลับได้`,"🗑 ล้างทั้งหมด",true,()=>{rows=[];$("out").style.display="none";drawRows();$("scan").focus()});
 };
-$("cno").onclick=()=>{$("cfm").style.display="none"};
-$("cyes").onclick=()=>{rows=[];$("out").style.display="none";$("cfm").style.display="none";drawRows();$("scan").focus()};
+$("cno").onclick=()=>{$("cfm").style.display="none";cfmAct=null};
+$("cyes").onclick=()=>{$("cfm").style.display="none";const f=cfmAct;cfmAct=null;if(f)f()};
 $("cfm").addEventListener("click",e=>{if(e.target===$("cfm"))$("cfm").style.display="none"});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cfm").style.display==="flex")$("cfm").style.display="none"});
 
 /* summary: นับจำนวนป้ายแยกตามขนาด แสดงที่ป้ายสรุปด้านบนและด้านล่างตาราง */
 function summary(){
- const sel=rows.filter(r=>r.on);
- const by={};sel.forEach(r=>by[r.size]=(by[r.size]||0)+r.copies);
- const total=Object.values(by).reduce((a,b)=>a+b,0);
- $("p1").textContent=sel.length+" รายการ";$("p2").textContent=total+" ป้าย";
- $("tot").innerHTML=`<b>${rows.length} รายการ</b>`+SZ.filter(s=>by[s]).map(s=>`<span>${s}: ${by[s]} แผ่น</span>`).join("");
+ const by=sheetsBy(),total=Object.values(by).reduce((a,b)=>a+b,0);
+ $("p1").textContent=rows.length+" รายการ";$("p2").textContent=total+" ป้าย";
+ $("tot").innerHTML=`<b>${rows.length} รายการ</b>`+ALLF.filter(k=>by[k]).map(k=>`<span>${FMT[k].full}: ${by[k]} แผ่น</span>`).join("");
 }
 
 /* database: Map ในหน่วยความจำ + เก็บถาวรใน IndexedDB */
@@ -499,7 +596,7 @@ const curSize=()=>bulk||"A3";
 /* addItem: เพิ่มรายการเข้าตาราง ถ้ามี Art No เดิมอยู่แล้วจะบวกจำนวนเพิ่มแทนการเพิ่มแถวซ้ำ */
 function addItem(code,name,qty){
  let r=rows.find(x=>x.code===code);
- if(r){r.copies=Math.min(999,r.copies+qty);r.on=true}
+ if(r){if((FMT[r.size]||FMT.A3).n>1)setCopies(r,r.copies+qty);else r.copies=Math.min(999,r.copies+qty);r.on=true}
  else{r={id:++uid,code,name,size:curSize(),copies:qty,on:true};rows.push(r)}
  flashId=r.id;drawRows();
  const el=$("rows").querySelector(`[data-id="${r.id}"]`);if(el)el.scrollIntoView({block:"nearest"});
@@ -652,15 +749,28 @@ document.addEventListener("keydown",e=>{const m=/^F([1-4])$/.exec(e.key);if(m){e
    ถ้าเปลี่ยน Deployment ใหม่แล้วลิงก์เปลี่ยน ให้มาแก้ที่บรรทัดด้านล่างนี้บรรทัดเดียว
    (เว้นว่าง "" = ปิดการส่ง ปุ่มจะเป็น "สร้างสรุปคำขอ" ให้คัดลอกข้อความไปส่งเอง) */
 const NOTIFY_URL="https://script.google.com/macros/s/AKfycby221q1TRSKRYxp4o_vBoyBiPonzE1R6pp_XcG0H4CaU_7Y13QhsZ6zu-WGGu76ysySfA/exec";
-/* notifyAdmin: รวบรวมรายการที่ขอ (ผู้ขอ แผนก ขนาด จำนวน) แล้ว POST ไปที่ NOTIFY_URL
-   ส่งแบบ text/plain (ไม่ตั้ง header) เพื่อไม่ให้เกิด preflight กับ Google Apps Script
+/* reqItems: แปลงรายการเป็นข้อมูลที่ส่ง เรียงตามป้าย — ป้ายใบเดียว: tag/slot ว่าง, ป้ายรวม: tag=ป้ายที่ slot=ช่องที่ slots=จำนวนช่อง */
+function reqItems(){
+ const out=[];
+ buildUnits().forEach(u=>{
+  if(u.t==="row"){const r=u.r;if(r.on)out.push({art:r.code,name:r.name,size:FMT[r.size].full,paper:FMT[r.size].p,copies:r.copies,tag:"",slot:"",slots:""})}
+  else u.rows.forEach((r,k)=>{if(r.on)out.push({art:r.code,name:r.name,size:u.f.full,paper:u.f.p,copies:u.rows[0].copies,tag:u.no,slot:k+1,slots:u.f.n})});
+ });
+ return out;
+}
+/* reqText: ข้อความสรุปคำขอ (ใช้ตอนไม่ได้ตั้ง NOTIFY_URL และส่งไปกับคำขอ) */
+function reqText(items,by){
+ return "คำขอป้ายราคา · สาขากาฬสินธุ์\nผู้ขอ: "+(who.name||"-")+" · "+(who.dept||"-")+"\n"+"-".repeat(28)+"\n"+items.map((i,n)=>`${n+1}. [${i.art||"-"}] ${i.name||"-"} | ${i.size}${i.tag?` ป้ายที่ ${i.tag} ช่อง ${i.slot}/${i.slots}`:""} x ${i.copies}`).join("\n")+"\n"+"-".repeat(28)+"\nสรุป: "+Object.entries(by).map(([k,v])=>k+" "+v+" แผ่น").join(", ");
+}
+/* notifyAdmin: รวบรวมรายการที่ขอแล้ว POST ไปที่ NOTIFY_URL (ส่งแบบ text/plain ไม่ตั้ง header เพื่อไม่ให้เกิด preflight กับ Apps Script)
    สำเร็จ = ล้างรายการรอพิมพ์ + เสียงสำเร็จ + โหลดรายการคำขอวันนี้ใหม่ / ไม่สำเร็จ = เสียงเตือน (รายการยังอยู่ ไม่หาย) */
 async function notifyAdmin(sel){
  if(!NOTIFY_URL)return;
- const by={};sel.forEach(r=>by[r.size]=(by[r.size]||0)+r.copies);
+ const items=reqItems(),byK=sheetsBy(),by={};
+ ALLF.forEach(k=>{if(byK[k])by[FMT[k].full]=byK[k]});
  const total=Object.values(by).reduce((a,b)=>a+b,0);
- const text="คำขอป้ายราคา · สาขากาฬสินธุ์\nผู้ขอ: "+who.name+" · "+who.dept+"\n"+"-".repeat(28)+"\n"+sel.map((r,i)=>`${i+1}. [${r.code||"-"}] ${r.name||"-"} | ${r.size} x ${r.copies}`).join("\n")+"\n"+"-".repeat(28)+"\nสรุป: "+SZ.filter(s=>by[s]).map(s=>s+" "+by[s]+" แผ่น").join(", ");
- const payload={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),branch:"กาฬสินธุ์",user:who.name,dept:who.dept,total,bySize:by,items:sel.map(r=>({art:r.code,name:r.name,size:r.size,copies:r.copies})),text};
+ const text=reqText(items,by);
+ const payload={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),branch:"กาฬสินธุ์",user:who.name,dept:who.dept,total,bySize:by,items,text};
  $("send").disabled=true;$("rqmsg").textContent="กำลังส่งคำขอ…";
  try{
   const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify(payload)});
@@ -693,26 +803,37 @@ async function loadRequests(quiet){
  }catch(e){$("rqmsg").textContent="โหลดรายการคำขอไม่สำเร็จ ("+(e.message||e)+") · กดรีเฟรชอีกครั้ง"}
 }
 /* drawRequests: วาดสรุปประจำวัน (จำนวนคำขอ/ป้าย แยกขนาด) และการ์ดคำขอแต่ละใบ */
+/* rqItems: รายการสินค้าในคำขอ — ป้ายรวมแสดงหัว "ป้ายที่ N · F8 (A4) · 4 ช่อง" คั่นเป็นกลุ่ม พร้อมเลขช่อง */
+function rqItems(q){
+ let last="",h="";
+ q.items.forEach(i=>{
+  const tg=(i.tag===""||i.tag===undefined)?"":String(i.tag);
+  if(tg&&tg!==last){last=tg;h+=`<div class="thd b-${esc(FKEY[i.size]||"")}"><b>ป้ายที่ ${esc(tg)}</b><span>${esc(i.size)} · ${esc(i.slots)} ช่อง · ${i.copies} แผ่น</span></div>`}
+  const right=i.slot?`ช่อง ${esc(i.slot)}/${esc(i.slots)}`:"×"+i.copies;
+  h+=`<div class="rqi"><span class="sb b-${esc(FKEY[i.size]||i.paper||i.size)}">${esc(i.size)}</span><span style="flex:1;min-width:0"><b>${esc(i.name||"-")}</b><br><small style="color:var(--muted)">${esc(i.art)}</small></span><span>${right}</span></div>`;
+ });
+ return h;
+}
 function drawRequests(){
  const admin=!!who.admin;
  $("rqcard").hidden=!NOTIFY_URL||!signedIn;
  $("rqt").textContent=admin?"คำขอวันนี้ (ทุกคน)":"คำขอของฉันวันนี้";
  $("rqdate").textContent=thDate();
  const by={},people=new Set();let total=0;
- reqData.forEach(q=>{people.add(q.user+"|"+q.dept);q.items.forEach(i=>{by[i.size]=(by[i.size]||0)+i.copies;total+=i.copies})});
+ reqData.forEach(q=>{people.add(q.user+"|"+q.dept);q.items.forEach(i=>{if(i.slot&&Number(i.slot)!==1)return;by[i.size]=(by[i.size]||0)+i.copies;total+=i.copies})});
  $("rqp1").textContent=reqData.length+" คำขอ";$("rqp2").textContent=total+" ป้าย";
- $("rqsum").innerHTML=(admin&&reqData.length?`<span>ผู้ขอ ${people.size} คน</span>`:"")+SZ.filter(s=>by[s]).map(s=>`<span>${s}: ${by[s]} แผ่น</span>`).join("");
+ $("rqsum").innerHTML=(admin&&reqData.length?`<span>ผู้ขอ ${people.size} คน</span>`:"")+Object.keys(by).sort().map(s=>`<span>${esc(s)}: ${by[s]} แผ่น</span>`).join("");
  const el=$("rqlist");
  if(!reqData.length){el.innerHTML='<div class="empty">'+(admin?"วันนี้ยังไม่มีคำขอ":"วันนี้คุณยังไม่ได้ส่งคำขอ")+'</div>';return}
  el.innerHTML=reqData.map(q=>{
-  const n=q.items.reduce((a,i)=>a+i.copies,0),done=q.items.filter(i=>i.status==="พิมพ์แล้ว").length;
+  const n=q.items.reduce((a,i)=>a+((i.slot&&Number(i.slot)!==1)?0:i.copies),0),done=q.items.filter(i=>i.status==="พิมพ์แล้ว").length;
   const st=done===q.items.length?'<span class="st done">พิมพ์แล้ว</span>':(done?`<span class="st">พิมพ์แล้ว ${done}/${q.items.length}</span>`:'<span class="st">รอพิมพ์</span>');
   const who2=admin?esc(q.user)+" · "+esc(q.dept):q.items.length+" รายการ";
   const sub2=(admin?q.items.length+" รายการ · ":"")+n+" ป้าย";
   /* ปุ่มของผู้ดูแล: ทำเครื่องหมายพิมพ์แล้วทั้งคำขอ (หรือยกเลิกกลับเป็นรอพิมพ์) */
   const allDone=done===q.items.length;
   const markBtn=admin?`<div style="padding:8px 0"><button type="button" class="btn" data-mark="${esc(q.id)}" data-to="${allDone?"รอพิมพ์":"พิมพ์แล้ว"}">${allDone?"↩ ยกเลิก (กลับเป็นรอพิมพ์)":"✓ ทำเครื่องหมายพิมพ์แล้วทั้งคำขอ"}</button></div>`:"";
-  return `<div class="rq ${openReq.has(q.id)?"open":""}" data-id="${esc(q.id)}"><div class="rqh"><b>${esc(q.time)}</b><span style="flex:1;min-width:0">${who2}<br><small style="color:var(--muted)">${sub2}</small></span>${st}<span class="arw">▾</span></div><div class="rqb">${markBtn}${q.items.map(i=>`<div class="rqi"><span class="sb b-${esc(i.size)}">${esc(i.size)}</span><span style="flex:1;min-width:0"><b>${esc(i.name||"-")}</b><br><small style="color:var(--muted)">${esc(i.art)}</small></span><span>×${i.copies}</span></div>`).join("")}</div></div>`}).join("");
+  return `<div class="rq ${openReq.has(q.id)?"open":""}" data-id="${esc(q.id)}"><div class="rqh"><b>${esc(q.time)}</b><span style="flex:1;min-width:0">${who2}<br><small style="color:var(--muted)">${sub2}</small></span>${st}<span class="arw">▾</span></div><div class="rqb">${markBtn}${rqItems(q)}</div></div>`}).join("");
 }
 /* markRequest: (ผู้ดูแล) ส่งคำสั่งให้สคริปต์เปลี่ยนสถานะทุกรายการในคำขอนั้นในชีต แล้วโหลดรายการใหม่ */
 async function markRequest(id,to,btn){
@@ -746,19 +867,25 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("who").
 if(NOTIFY_URL)$("send").textContent="ส่งคำขอให้ OOS";
 $("send").onclick=()=>{
  const sel=rows.filter(r=>r.on);
- /* ถ้าตั้ง NOTIFY_URL แล้ว: ส่งตรงไปที่ชีต ไม่ต้องแสดงกล่องข้อความสรุป (ดูผลที่การ์ดคำขอวันนี้) */
- if(NOTIFY_URL){
-  if(!sel.length){$("rqmsg").textContent="ยังไม่มีรายการให้ส่ง";beep(false);return}
-  notifyAdmin(sel);return;
+ if(!sel.length){
+  if(NOTIFY_URL)$("rqmsg").textContent="ยังไม่มีรายการให้ส่ง";else{$("out").style.display="block";$("txt").value="ยังไม่มีรายการ"}
+  beep(false);return;
  }
- if(!sel.length){$("out").style.display="block";$("txt").value="ยังไม่ได้เลือกรายการ";return}
- let t="คำขอป้ายราคา · สาขากาฬสินธุ์\nผู้ขอ: "+(who.name||"-")+" · "+(who.dept||"-")+"\n"+"-".repeat(28)+"\n";
- sel.forEach((r,i)=>{t+=`${i+1}. [${r.code||"-"}] ${r.name||"-"} | ${r.size} x ${r.copies}\n`});
- const by={};sel.forEach(r=>by[r.size]=(by[r.size]||0)+r.copies);
- t+="-".repeat(28)+"\nสรุป: "+SZ.filter(s=>by[s]).map(s=>s+" "+by[s]+" แผ่น").join(", ");
- $("txt").value=t;$("out").style.display="block";
- try{navigator.clipboard.writeText(t).then(()=>{$("hint").textContent="คัดลอกข้อความให้แล้ว ✓"},()=>{})}catch(e){}
- $("txt").select();notifyAdmin(sel);
+ /* ส่งจริง: ถ้ามีป้ายรวมที่ยังไม่เต็ม ให้ถามก่อนว่าจะส่งทั้งอย่างนี้หรือกลับไปสแกนเพิ่ม */
+ const inc=buildUnits().filter(u=>u.t==="tag"&&u.rows.length<u.f.n);
+ const go=()=>{
+  if(NOTIFY_URL){notifyAdmin(sel);return}  /* ตั้ง NOTIFY_URL แล้ว: ส่งตรงไปที่ชีต ดูผลที่การ์ดคำขอวันนี้ */
+  const items=reqItems(),byK=sheetsBy(),by={};ALLF.forEach(k=>{if(byK[k])by[FMT[k].full]=byK[k]});
+  const t=reqText(items,by);
+  $("txt").value=t;$("out").style.display="block";
+  try{navigator.clipboard.writeText(t).then(()=>{$("hint").textContent="คัดลอกข้อความให้แล้ว ✓"},()=>{})}catch(e){}
+  $("txt").select();
+ };
+ if(inc.length){
+  askConfirm("มีป้ายที่ยังไม่เต็ม","ป้ายที่ยังมีช่องว่าง: "+inc.map(u=>`ป้ายที่ ${u.no} ${u.f.full} (${u.rows.length}/${u.f.n})`).join(", ")+" · ต้องการส่งทั้งอย่างนี้ใช่ไหม?","ส่งเลย",false,go);
+  return;
+ }
+ go();
 };
 /* ===== ผู้ใช้งาน: DEPTS = รายการแผนกในหน้าต่าง "ใครกำลังใช้งาน?", who = ผู้ใช้ปัจจุบัน (ชื่อ แผนก admin) ===== */
 const DEPTS=[["FRUIT & VEGETABLES","🥬"],["BUTCHERY","🥩"],["FISH","🐟"],["BAKERY","🥖"],["FROZEN","🧊"],null,["DRY FOOD","🥫"],["NON FOOD","🔌"]];
