@@ -136,7 +136,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[data-s="A3"],:root:not([data-theme="light"]) .chip[data-b="A3"]{--bb:#1e2f5a;--bf:#93b4ff}:root:not([data-theme="light"]) .chip[data-s="A4"],:root:not([data-theme="light"]) .chip[data-b="A4"]{--bb:#173626;--bf:#6ee7a0}:root:not([data-theme="light"]) .chip[data-s="A5"],:root:not([data-theme="light"]) .chip[data-b="A5"]{--bb:#2e2457;--bf:#c4b0ff}:root:not([data-theme="light"]) .chip[data-s="A6"],:root:not([data-theme="light"]) .chip[data-b="A6"]{--bb:#40260f;--bf:#ffb36b}}
 :root[data-theme="dark"] .chip[data-s="A3"],:root[data-theme="dark"] .chip[data-b="A3"]{--bb:#1e2f5a;--bf:#93b4ff}:root[data-theme="dark"] .chip[data-s="A4"],:root[data-theme="dark"] .chip[data-b="A4"]{--bb:#173626;--bf:#6ee7a0}:root[data-theme="dark"] .chip[data-s="A5"],:root[data-theme="dark"] .chip[data-b="A5"]{--bb:#2e2457;--bf:#c4b0ff}:root[data-theme="dark"] .chip[data-s="A6"],:root[data-theme="dark"] .chip[data-b="A6"]{--bb:#40260f;--bf:#ffb36b}
 .chip[data-s],.chip[data-b]{background:var(--chip);color:var(--muted);border-color:var(--line)}
-.chip[data-s][aria-pressed="true"],.chip[data-b][aria-pressed="true"]{background:var(--bs);border-color:var(--bs);color:#fff}
+.chip[data-s][aria-pressed="true"],.chip[data-b][aria-pressed="true"]{background:var(--bp);border-color:var(--bd);color:var(--bf)}
 .alink{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer;padding:0 0 12px;text-decoration:underline}
 .camview{width:100%;min-height:240px;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}
 /* รายการคำขอวันนี้: .rq = การ์ดคำขอหนึ่งใบ (กดที่หัวเพื่อกางรายการ), .rqb = รายการสินค้าในคำขอ, .sb = ป้ายขนาดสีตามขนาด, .st = ป้ายสถานะ */
@@ -158,7 +158,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .fsel{width:100%;margin-top:6px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--muted);font:inherit;font-size:.72rem;padding:0 4px}
 .bulk .fsel{width:auto;margin:0;height:38px;font-size:.8rem}
 #bulk{flex-wrap:wrap}
-.tag{border-left:4px solid var(--bf);border-bottom:1px solid var(--line)}
+.tag{border-left:4px solid var(--bd);border-bottom:1px solid var(--line)}
 .tag:last-child{border-bottom:0}
 .tag .tr:last-child{border-bottom:0}
 .thd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--bb);color:var(--bf);font-size:.85rem}
@@ -171,20 +171,36 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .bulk .chip small{font-size:.62rem}
 .bulk #bulk{gap:6px 12px}
 /* ปุ่มป้ายรวมแสดงชื่อเต็มพร้อมกระดาษ เช่น "F8 (A4)" จึงกว้างกว่าปุ่ม A3-A6 */
-.chip.wide{width:auto;min-width:34px;padding:0 8px;font-size:.72rem;white-space:nowrap}
-.bulk .chip.wide{width:auto;font-size:.78rem}
-.cg{flex-wrap:wrap;justify-content:center}
-/* สีแยกตามรูปแบบป้ายรวม: F8 เขียวน้ำทะเล / F4 ชมพู / F5 (A4) เหลืองทอง / F5 (A3) แดง / 2A3 เทาเข้ม (--bb พื้นอ่อน --bf ตัวอักษร --bs สีเมื่อเลือก) */
-.b-F8,.chip[data-s="F8"],.chip[data-b="F8"]{--bb:#ccfbf1;--bf:#0f766e;--bs:#0d9488}
-.b-F4,.chip[data-s="F4"],.chip[data-b="F4"]{--bb:#fce7f3;--bf:#be185d;--bs:#db2777}
-.b-F5A4,.chip[data-s="F5A4"],.chip[data-b="F5A4"]{--bb:#fef3c7;--bf:#a16207;--bs:#ca8a04}
-.b-F5A3,.chip[data-s="F5A3"],.chip[data-b="F5A3"]{--bb:#fee2e2;--bf:#b91c1c;--bs:#dc2626}
-.b-2A3,.chip[data-s="2A3"],.chip[data-b="2A3"]{--bb:#e2e8f0;--bf:#334155;--bs:#475569}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-F8,:root:not([data-theme="light"]) .chip[data-s="F8"],:root:not([data-theme="light"]) .chip[data-b="F8"]{--bb:#123a36;--bf:#5eead4}:root:not([data-theme="light"]) .b-F4,:root:not([data-theme="light"]) .chip[data-s="F4"],:root:not([data-theme="light"]) .chip[data-b="F4"]{--bb:#4a1d33;--bf:#f9a8d4}:root:not([data-theme="light"]) .b-F5A4,:root:not([data-theme="light"]) .chip[data-s="F5A4"],:root:not([data-theme="light"]) .chip[data-b="F5A4"]{--bb:#3d3010;--bf:#fcd34d}:root:not([data-theme="light"]) .b-F5A3,:root:not([data-theme="light"]) .chip[data-s="F5A3"],:root:not([data-theme="light"]) .chip[data-b="F5A3"]{--bb:#4a1c1c;--bf:#fca5a5}:root:not([data-theme="light"]) .b-2A3,:root:not([data-theme="light"]) .chip[data-s="2A3"],:root:not([data-theme="light"]) .chip[data-b="2A3"]{--bb:#263043;--bf:#cbd5e1}}
-:root[data-theme="dark"] .b-F8,:root[data-theme="dark"] .chip[data-s="F8"],:root[data-theme="dark"] .chip[data-b="F8"]{--bb:#123a36;--bf:#5eead4}:root[data-theme="dark"] .b-F4,:root[data-theme="dark"] .chip[data-s="F4"],:root[data-theme="dark"] .chip[data-b="F4"]{--bb:#4a1d33;--bf:#f9a8d4}:root[data-theme="dark"] .b-F5A4,:root[data-theme="dark"] .chip[data-s="F5A4"],:root[data-theme="dark"] .chip[data-b="F5A4"]{--bb:#3d3010;--bf:#fcd34d}:root[data-theme="dark"] .b-F5A3,:root[data-theme="dark"] .chip[data-s="F5A3"],:root[data-theme="dark"] .chip[data-b="F5A3"]{--bb:#4a1c1c;--bf:#fca5a5}:root[data-theme="dark"] .b-2A3,:root[data-theme="dark"] .chip[data-s="2A3"],:root[data-theme="dark"] .chip[data-b="2A3"]{--bb:#263043;--bf:#cbd5e1}
-/* ปุ่มป้ายรวม: ก่อนเลือกเป็นพื้นขาวแต่ตัวอักษรและขอบเป็นสีของรูปแบบนั้น เลือกแล้วพื้นเต็มสี */
-.chip.wide[data-s],.chip.wide[data-b]{color:var(--bf);border-color:var(--bs)}
-.chip.wide[data-s][aria-pressed="true"],.chip.wide[data-b][aria-pressed="true"]{background:var(--bs);border-color:var(--bs);color:#fff}
+/* ตารางปุ่มรูปแบบ: ทุกปุ่มกว้างเท่ากัน (34px หน้าแถว / 38px ในแผงขนาดทั้งหมด) ปุ่มป้ายรวมแสดงชื่อ + (A4)/(A3) ตัวเล็กด้านล่าง */
+.cg9{display:grid;grid-template-columns:repeat(5,34px);gap:6px;justify-content:center}
+.bulk .cg9{display:flex;flex-wrap:wrap;gap:6px}
+.chip.wide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.chip.wide b{font-size:.74rem;font-weight:700}
+.chip.wide small{font-size:.5rem;font-weight:600;opacity:.85}
+.bulk .chip.wide b{font-size:.8rem}
+.bulk .chip.wide small{font-size:.55rem}
+/* สีพาสเทล 9 สี ไม่ซ้ำกัน: A3 ฟ้า / A4 เขียว / A5 ม่วง / A6 ส้ม / F4 ชมพู / F5 (A4) เหลือง / F8 เขียวมิ้นต์ / F5 (A3) แดงอ่อน / 2A3 เทาอมฟ้า
+   --bb พื้นอ่อนของกล่องขนาด/หัวกลุ่ม, --bp พื้นปุ่มเมื่อถูกเลือก, --bf ตัวอักษร, --bd ขอบและแถบข้างกลุ่ม
+   ปุ่มที่ยังไม่เลือกเป็นสีขาวเหมือนกันทุกปุ่ม */
+.b-A3,.chip[data-s="A3"],.chip[data-b="A3"]{--bb:#dbeafe;--bp:#bfdbfe;--bf:#1e40af;--bd:#60a5fa}
+.b-A4,.chip[data-s="A4"],.chip[data-b="A4"]{--bb:#dcfce7;--bp:#bbf7d0;--bf:#166534;--bd:#4ade80}
+.b-A5,.chip[data-s="A5"],.chip[data-b="A5"]{--bb:#ede9fe;--bp:#ddd6fe;--bf:#5b21b6;--bd:#a78bfa}
+.b-A6,.chip[data-s="A6"],.chip[data-b="A6"]{--bb:#ffedd5;--bp:#fed7aa;--bf:#9a3412;--bd:#fb923c}
+.b-F4,.chip[data-s="F4"],.chip[data-b="F4"]{--bb:#fce7f3;--bp:#fbcfe8;--bf:#9d174d;--bd:#f472b6}
+.b-F5A4,.chip[data-s="F5A4"],.chip[data-b="F5A4"]{--bb:#fef9c3;--bp:#fef08a;--bf:#854d0e;--bd:#facc15}
+.b-F8,.chip[data-s="F8"],.chip[data-b="F8"]{--bb:#ccfbf1;--bp:#99f6e4;--bf:#115e59;--bd:#2dd4bf}
+.b-F5A3,.chip[data-s="F5A3"],.chip[data-b="F5A3"]{--bb:#fee2e2;--bp:#fecaca;--bf:#991b1b;--bd:#f87171}
+.b-2A3,.chip[data-s="2A3"],.chip[data-b="2A3"]{--bb:#e2e8f0;--bp:#cbd5e1;--bf:#1e293b;--bd:#94a3b8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-A3,:root:not([data-theme="light"]) .chip[data-s="A3"],:root:not([data-theme="light"]) .chip[data-b="A3"]{--bb:#1e2f5a;--bp:#26417d;--bf:#bfdbfe;--bd:#60a5fa}:root:not([data-theme="light"]) .b-A4,:root:not([data-theme="light"]) .chip[data-s="A4"],:root:not([data-theme="light"]) .chip[data-b="A4"]{--bb:#173626;--bp:#1f4d36;--bf:#bbf7d0;--bd:#4ade80}:root:not([data-theme="light"]) .b-A5,:root:not([data-theme="light"]) .chip[data-s="A5"],:root:not([data-theme="light"]) .chip[data-b="A5"]{--bb:#2e2457;--bp:#3d3077;--bf:#ddd6fe;--bd:#a78bfa}:root:not([data-theme="light"]) .b-A6,:root:not([data-theme="light"]) .chip[data-s="A6"],:root:not([data-theme="light"]) .chip[data-b="A6"]{--bb:#40260f;--bp:#5a3514;--bf:#fed7aa;--bd:#fb923c}:root:not([data-theme="light"]) .b-F4,:root:not([data-theme="light"]) .chip[data-s="F4"],:root:not([data-theme="light"]) .chip[data-b="F4"]{--bb:#4a1d33;--bp:#692a47;--bf:#fbcfe8;--bd:#f472b6}:root:not([data-theme="light"]) .b-F5A4,:root:not([data-theme="light"]) .chip[data-s="F5A4"],:root:not([data-theme="light"]) .chip[data-b="F5A4"]{--bb:#3d3010;--bp:#574516;--bf:#fef08a;--bd:#facc15}:root:not([data-theme="light"]) .b-F8,:root:not([data-theme="light"]) .chip[data-s="F8"],:root:not([data-theme="light"]) .chip[data-b="F8"]{--bb:#123a36;--bp:#1a5750;--bf:#99f6e4;--bd:#2dd4bf}:root:not([data-theme="light"]) .b-F5A3,:root:not([data-theme="light"]) .chip[data-s="F5A3"],:root:not([data-theme="light"]) .chip[data-b="F5A3"]{--bb:#4a1c1c;--bp:#692828;--bf:#fecaca;--bd:#f87171}:root:not([data-theme="light"]) .b-2A3,:root:not([data-theme="light"]) .chip[data-s="2A3"],:root:not([data-theme="light"]) .chip[data-b="2A3"]{--bb:#263043;--bp:#364561;--bf:#cbd5e1;--bd:#94a3b8}}
+:root[data-theme="dark"] .b-A3,:root[data-theme="dark"] .chip[data-s="A3"],:root[data-theme="dark"] .chip[data-b="A3"]{--bb:#1e2f5a;--bp:#26417d;--bf:#bfdbfe;--bd:#60a5fa}:root[data-theme="dark"] .b-A4,:root[data-theme="dark"] .chip[data-s="A4"],:root[data-theme="dark"] .chip[data-b="A4"]{--bb:#173626;--bp:#1f4d36;--bf:#bbf7d0;--bd:#4ade80}:root[data-theme="dark"] .b-A5,:root[data-theme="dark"] .chip[data-s="A5"],:root[data-theme="dark"] .chip[data-b="A5"]{--bb:#2e2457;--bp:#3d3077;--bf:#ddd6fe;--bd:#a78bfa}:root[data-theme="dark"] .b-A6,:root[data-theme="dark"] .chip[data-s="A6"],:root[data-theme="dark"] .chip[data-b="A6"]{--bb:#40260f;--bp:#5a3514;--bf:#fed7aa;--bd:#fb923c}:root[data-theme="dark"] .b-F4,:root[data-theme="dark"] .chip[data-s="F4"],:root[data-theme="dark"] .chip[data-b="F4"]{--bb:#4a1d33;--bp:#692a47;--bf:#fbcfe8;--bd:#f472b6}:root[data-theme="dark"] .b-F5A4,:root[data-theme="dark"] .chip[data-s="F5A4"],:root[data-theme="dark"] .chip[data-b="F5A4"]{--bb:#3d3010;--bp:#574516;--bf:#fef08a;--bd:#facc15}:root[data-theme="dark"] .b-F8,:root[data-theme="dark"] .chip[data-s="F8"],:root[data-theme="dark"] .chip[data-b="F8"]{--bb:#123a36;--bp:#1a5750;--bf:#99f6e4;--bd:#2dd4bf}:root[data-theme="dark"] .b-F5A3,:root[data-theme="dark"] .chip[data-s="F5A3"],:root[data-theme="dark"] .chip[data-b="F5A3"]{--bb:#4a1c1c;--bp:#692828;--bf:#fecaca;--bd:#f87171}:root[data-theme="dark"] .b-2A3,:root[data-theme="dark"] .chip[data-s="2A3"],:root[data-theme="dark"] .chip[data-b="2A3"]{--bb:#263043;--bp:#364561;--bf:#cbd5e1;--bd:#94a3b8}
+/* แถบหัวเว็บ: ม่วงอ่อนพาสเทลไล่ระดับลงมาเป็นสีพื้นหน้า (ไม่มีขอบ/เงาแยกจากส่วนอื่น) */
+.top{width:100%;max-width:none;margin:0;border-radius:0;box-shadow:none;color:var(--ink);padding:16px 16px 40px;background:linear-gradient(180deg,#e4d9fb 0%,#eee7fd 40%,#f6f2fe 70%,var(--bg) 100%)}
+.top .in2{max-width:968px;margin:0 auto}
+.logo{background:rgba(255,255,255,.7);box-shadow:0 1px 6px rgba(124,58,237,.12)}
+.brand small{color:var(--muted)}
+.me{background:rgba(255,255,255,.72);color:#5b21b6;border:1px solid rgba(124,58,237,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .top{background:linear-gradient(180deg,#2d2350 0%,#241f40 40%,#1b182e 70%,var(--bg) 100%)}:root:not([data-theme="light"]) .logo{background:rgba(255,255,255,.1);box-shadow:none}:root:not([data-theme="light"]) .me{background:rgba(255,255,255,.1);color:#ddd6fe;border-color:rgba(167,139,250,.3)}}
+:root[data-theme="dark"] .top{background:linear-gradient(180deg,#2d2350 0%,#241f40 40%,#1b182e 70%,var(--bg) 100%)}:root[data-theme="dark"] .logo{background:rgba(255,255,255,.1);box-shadow:none}:root[data-theme="dark"] .me{background:rgba(255,255,255,.1);color:#ddd6fe;border-color:rgba(167,139,250,.3)}
 </style>
 </head>
 <body>
@@ -339,7 +355,7 @@ const SZ=["A3","A4","A5","A6"];
    SZ    = ป้ายใบเดียว (1 Art No ต่อ 1 ป้าย) ตามขนาดกระดาษ
    MULTI = ป้ายรวมหลาย Art No ในใบเดียว: n = จำนวนช่อง (Art No ต่อป้าย), p = ขนาดกระดาษที่พิมพ์, l = ชื่อสั้น, full = ชื่อเต็ม
    F8 = A4 มี 4 Art No / F4 = A4 มี 3 Art No / F5 = A4 หรือ A3 มี 2 Art No / 2A3 = A3 มี 2 Art No */
-const MULTI=["F8","F4","F5A4","F5A3","2A3"];
+const MULTI=["F4","F5A4","F8","F5A3","2A3"];
 const FMT={
  A3:{l:"A3",p:"A3",n:1,full:"A3"},A4:{l:"A4",p:"A4",n:1,full:"A4"},A5:{l:"A5",p:"A5",n:1,full:"A5"},A6:{l:"A6",p:"A6",n:1,full:"A6"},
  F5A3:{l:"F5",p:"A3",n:2,full:"F5 (A3)"},"2A3":{l:"2A3",p:"A3",n:2,full:"2A3 (A3)"},
@@ -355,12 +371,15 @@ let rows=[]; /* เริ่มต้นเป็นรายการว่า�
 /* ฟังก์ชันช่วยเล็กๆ: $ = ดึงองค์ประกอบด้วย id, esc = แปลงอักขระพิเศษกันโค้ดแทรก, chips = สร้างปุ่ม A3-A6 */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-/* chips: ปุ่มเลือกรูปแบบป้าย 3 แถว — A3-A6 (ป้ายใบเดียว) / F8 F4 F5 ของกระดาษ A4 / F5 2A3 ของกระดาษ A3 (ป้ายรวมหลาย Art No)
-   ใช้ทั้งหน้าแถว (attr=data-s) และแผง "ขนาดทั้งหมด" (attr=data-b) ปุ่มที่เลือกจะเป็นสีตามขนาดกระดาษ */
+/* chips: ปุ่มเลือกรูปแบบป้ายทั้งหมดในตารางเดียว ขนาดเท่ากันทุกปุ่ม (แถวละ 5 ปุ่ม)
+   ลำดับ: A3 A4 A5 A6 F4 / F5 F8 F5 2A3 — ปุ่มป้ายรวมแสดงชื่อตัวใหญ่ และ (A4)/(A3) ตัวเล็กอยู่ด้านล่าง
+   ใช้ทั้งหน้าแถว (attr=data-s) และแผง "ขนาดทั้งหมด" (attr=data-b) ปุ่มที่เลือกจะเป็นสีของรูปแบบนั้น */
 const chips=(cur,attr)=>{
- const b=(k,w)=>`<button type="button" class="chip${w?" wide":""}" ${attr}="${k}" aria-pressed="${k===cur}" aria-label="${FMT[k].full}">${w?FMT[k].full:k}</button>`;
- const grp=p=>MULTI.filter(k=>FMT[k].p===p).map(k=>b(k,true)).join("");
- return `<div class="cg">${SZ.map(k=>b(k,false)).join("")}</div><div class="cg">${grp("A4")}</div><div class="cg">${grp("A3")}</div>`;
+ const b=k=>{
+  const multi=FMT[k].n>1;
+  return `<button type="button" class="chip${multi?" wide":""}" ${attr}="${k}" aria-pressed="${k===cur}" aria-label="${FMT[k].full}">${multi?`<b>${FMT[k].l}</b><small>(${FMT[k].p})</small>`:k}</button>`;
+ };
+ return `<div class="cg9">${[...SZ,...MULTI].map(b).join("")}</div>`;
 };
 
 /* ปุ่ม "ขนาดทั้งหมด": กดแล้วทุกรายการเปลี่ยนเป็นขนาดนั้น (setBulk) */
