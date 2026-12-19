@@ -179,7 +179,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .chip.wide small{font-size:.5rem;font-weight:600;opacity:.85}
 .bulk .chip.wide b{font-size:.8rem}
 .bulk .chip.wide small{font-size:.55rem}
-/* สีพาสเทล 9 สี ไม่ซ้ำกัน: A3 ฟ้า / A4 เขียว / A5 ม่วง / A6 ส้ม / F4 ชมพู / F5 (A4) เหลือง / F8 เขียวมิ้นต์ / F5 (A3) แดงอ่อน / 2A3 เทาอมฟ้า
+/* สีพาสเทล 10 สี ไม่ซ้ำกัน (F4 (A3) น้ำตาลอ่อน อยู่ท้ายชุดนี้): A3 ฟ้า / A4 เขียว / A5 ม่วง / A6 ส้ม / F4 ชมพู / F5 (A4) เหลือง / F8 เขียวมิ้นต์ / F5 (A3) แดงอ่อน / 2A3 เทาอมฟ้า
    --bb พื้นอ่อนของกล่องขนาด/หัวกลุ่ม, --bp พื้นปุ่มเมื่อถูกเลือก, --bf ตัวอักษร, --bd ขอบและแถบข้างกลุ่ม
    ปุ่มที่ยังไม่เลือกเป็นสีขาวเหมือนกันทุกปุ่ม */
 .b-A3,.chip[data-s="A3"],.chip[data-b="A3"]{--bb:#dbeafe;--bp:#bfdbfe;--bf:#1e40af;--bd:#60a5fa}
@@ -201,6 +201,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .me{background:rgba(255,255,255,.72);color:#5b21b6;border:1px solid rgba(124,58,237,.16)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .top{background:linear-gradient(180deg,#2d2350 0%,#241f40 40%,#1b182e 70%,var(--bg) 100%)}:root:not([data-theme="light"]) .logo{background:rgba(255,255,255,.1);box-shadow:none}:root:not([data-theme="light"]) .me{background:rgba(255,255,255,.1);color:#ddd6fe;border-color:rgba(167,139,250,.3)}}
 :root[data-theme="dark"] .top{background:linear-gradient(180deg,#2d2350 0%,#241f40 40%,#1b182e 70%,var(--bg) 100%)}:root[data-theme="dark"] .logo{background:rgba(255,255,255,.1);box-shadow:none}:root[data-theme="dark"] .me{background:rgba(255,255,255,.1);color:#ddd6fe;border-color:rgba(167,139,250,.3)}
+/* สีที่ 10: F4 (A3) น้ำตาลอ่อนพาสเทล */
+.b-F4A3,.chip[data-s="F4A3"],.chip[data-b="F4A3"]{--bb:#f5e9da;--bp:#ead7bd;--bf:#7c4a1e;--bd:#c08a5a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-F4A3,:root:not([data-theme="light"]) .chip[data-s="F4A3"],:root:not([data-theme="light"]) .chip[data-b="F4A3"]{--bb:#3a2a1c;--bp:#523a25;--bf:#ead7bd;--bd:#c08a5a}}
+:root[data-theme="dark"] .b-F4A3,:root[data-theme="dark"] .chip[data-s="F4A3"],:root[data-theme="dark"] .chip[data-b="F4A3"]{--bb:#3a2a1c;--bp:#523a25;--bf:#ead7bd;--bd:#c08a5a}
 </style>
 </head>
 <body>
@@ -354,12 +358,12 @@ const SZ=["A3","A4","A5","A6"];
 /* ===== รูปแบบป้าย =====
    SZ    = ป้ายใบเดียว (1 Art No ต่อ 1 ป้าย) ตามขนาดกระดาษ
    MULTI = ป้ายรวมหลาย Art No ในใบเดียว: n = จำนวนช่อง (Art No ต่อป้าย), p = ขนาดกระดาษที่พิมพ์, l = ชื่อสั้น, full = ชื่อเต็ม
-   F8 = A4 มี 4 Art No / F4 = A4 มี 3 Art No / F5 = A4 หรือ A3 มี 2 Art No / 2A3 = A3 มี 2 Art No */
-const MULTI=["F4","F5A4","F8","F5A3","2A3"];
+   F8 = A4 มี 4 Art No / F4 = A4 หรือ A3 มี 3 Art No / F5 = A4 หรือ A3 มี 2 Art No / 2A3 = A3 มี 2 Art No */
+const MULTI=["2A3","F4A3","F5A3","F4","F5A4","F8"];
 const FMT={
  A3:{l:"A3",p:"A3",n:1,full:"A3"},A4:{l:"A4",p:"A4",n:1,full:"A4"},A5:{l:"A5",p:"A5",n:1,full:"A5"},A6:{l:"A6",p:"A6",n:1,full:"A6"},
  F5A3:{l:"F5",p:"A3",n:2,full:"F5 (A3)"},"2A3":{l:"2A3",p:"A3",n:2,full:"2A3 (A3)"},
- F5A4:{l:"F5",p:"A4",n:2,full:"F5 (A4)"},F4:{l:"F4",p:"A4",n:3,full:"F4 (A4)"},F8:{l:"F8",p:"A4",n:4,full:"F8 (A4)"}
+ F5A4:{l:"F5",p:"A4",n:2,full:"F5 (A4)"},F4A3:{l:"F4",p:"A3",n:3,full:"F4 (A3)"},F4:{l:"F4",p:"A4",n:3,full:"F4 (A4)"},F8:{l:"F8",p:"A4",n:4,full:"F8 (A4)"}
 };
 const ALLF=[...SZ,...MULTI];
 const FKEY=Object.fromEntries(Object.entries(FMT).map(([k,v])=>[v.full,k])); /* ชื่อเต็ม -> รหัสรูปแบบ (ใช้กำหนดสีในรายการคำขอวันนี้) */
