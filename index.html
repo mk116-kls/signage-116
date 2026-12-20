@@ -210,6 +210,19 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .toast{pointer-events:auto;max-width:520px;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--ok);border-left:6px solid var(--ok);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:10px;align-items:flex-start;cursor:pointer}
 .toast b{display:block}
 .toast small{display:block}
+/* ปุ่มสแกนด้วยกล้อง = ไอคอนบาร์โค้ดทางซ้ายของช่องค้นหา (สีน้ำเงินให้รู้ว่ากดได้) */
+.camb{border:0;background:none;padding:8px;margin:0 0 0 -8px;color:var(--accent);cursor:pointer;display:grid;place-items:center;border-radius:12px;flex:none}
+.camb svg{color:var(--accent)!important}
+.camb:active{background:var(--head)}
+/* ปุ่ม "เพิ่มรายการ" และรายการแนะนำใต้ช่องค้นหา */
+.addb{height:54px;padding:0 20px;border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;white-space:nowrap}
+.addb:disabled{opacity:.4;cursor:default}
+.ssug{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px}
+.ssug:empty{margin:0}
+.sgi{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}
+.sgi b{font-family:ui-monospace,Menlo,Consolas,monospace;margin-right:8px}
+#spres:not([hidden]){margin-bottom:12px!important}
+@media (max-width:760px){.addb{flex:1}}
 </style>
 </head>
 <body>
@@ -230,16 +243,19 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
     <div class="drop">
       <span class="badge">▤ พร้อมสแกน</span>
       <h2>ยิงบาร์โค้ดสินค้าได้เลย</h2>
-      <p>ยิงด้วย Handheld ได้ทันที · บนมือถือแตะช่องสแกนเพื่อเปิดกล้อง · F1–F4 เปลี่ยนขนาดป้ายทั้งหมด</p>
+      <p>ยิงด้วย Handheld ได้ทันที · แตะช่องแล้วพิมพ์เลขได้เลย · แตะไอคอนบาร์โค้ดทางซ้ายเพื่อสแกนด้วยกล้อง · F1–F4 เปลี่ยนขนาดป้ายทั้งหมด</p>
     </div>
     <div class="scanrow">
       <div class="field">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted)" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8v8M11 8v8M15 8v8M18 8v8"/></svg>
-        <input id="scan" autocomplete="off" inputmode="text" placeholder="บาร์โค้ด หรือ Art No" aria-label="บาร์โค้ดหรือ Art No">
+        <button type="button" id="camBtn" class="camb" title="สแกนด้วยกล้อง" aria-label="สแกนด้วยกล้อง"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted)"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8v8M11 8v8M15 8v8M18 8v8"/></svg></button>
+        <input id="scan" autocomplete="off" inputmode="numeric" enterkeyhint="done" placeholder="บาร์โค้ด หรือ Art No" aria-label="บาร์โค้ดหรือ Art No">
       </div>
       <button class="sq" id="plu" type="button" title="พิมพ์รหัส PLU">PLU</button>
-      <button class="sq" id="kb" type="button" title="พิมพ์รหัสเอง" aria-label="พิมพ์รหัสเอง">⌨</button>
+      <button class="addb" id="kb" type="button" disabled>เพิ่มรายการ</button>
     </div>
+    <!-- ตัวอย่างผลค้นหาระหว่างพิมพ์: แสดง Art No + ชื่อสินค้าก่อนกด "เพิ่มรายการ" (ถ้ายังพิมพ์ไม่ครบ จะมีรายการแนะนำให้เลือก) -->
+    <div class="pres" id="spres" hidden style="margin:12px 0 0;min-height:0"></div>
+    <div class="ssug" id="ssug"></div>
     <div class="status"><div aria-live="polite"><span class="dot"></span><span id="stat"></span></div>
       <button type="button" class="alink" id="dgo" style="padding:6px 0 0">🔍 ทดสอบเครื่องสแกน</button>
       <div class="impbox" id="impbox" hidden><button class="btn" id="imp" type="button">📥 นำเข้าข้อมูลสินค้า (Excel / CSV)</button><button class="btn" id="exp" type="button" style="margin-left:8px">⬇ items.json</button><button class="btn" id="exp2" type="button" style="margin-left:8px">⬇ version.json</button><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden></div></div>
@@ -641,7 +657,7 @@ function scan(code){
  if(f&&f.nodb){addItem(q,DEMO[q]||"",1);dbStatus(`เพิ่ม ${q} · ยังไม่มีฐานข้อมูล กรอกชื่อในแถวเอง`)}
  else if(f){beep(true);const r=addItem(f.a,f.n,1);dbStatus(`เพิ่ม Art ${f.a} · ${f.n} (รวม ${r.copies} ป้าย)`)}
  else{beep(false);const sim=similar(q);dbStatus(`ไม่พบ "${q}" ในฐานข้อมูล (ค้นด้วย Barcode หรือ Art No)`+(sim.length?" · ใกล้เคียง: "+sim.map(r=>(r[1]||r[0])+" "+r[3]).join(" / "):""));$("stat").style.color="var(--danger)"}
-if(code===undefined){$("scan").value="";$("scan").focus()}
+if(code===undefined){$("scan").value="";$("scan").focus();scanPreview()}
 }
 
 /* หน้าต่าง PLU */
@@ -669,7 +685,37 @@ $("padd").onclick=pluAdd;$("pclose").onclick=closePlu;
 $("pov").addEventListener("click",e=>{if(e.target===$("pov"))closePlu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pov").style.display==="flex")closePlu()});
 $("scan").addEventListener("keydown",e=>{if(e.key==="Enter"||(e.key==="Tab"&&$("scan").value.trim())){e.preventDefault();scan()}});
-$("kb").onclick=()=>{if(touch)camMode(!sc.readOnly);if(!sc.readOnly)sc.focus()};
+/* ===== ตัวอย่างผลค้นหาระหว่างพิมพ์ (คล้ายหน้าต่าง PLU) =====
+   พิมพ์ Art No / บาร์โค้ด -> แสดงการ์ด "Art xxxx + ชื่อสินค้า" ทันที แล้วกด "เพิ่มรายการ" (หรือ Enter) เพื่อเพิ่ม
+   ถ้ายังไม่ตรงตัว (พิมพ์ได้บางส่วน) จะแนะนำ Art No ที่ขึ้นต้นด้วยเลขที่พิมพ์ ให้แตะเลือก */
+let scanFound=null;
+function suggest(q){
+ if(q.length<3)return[];
+ const out=[],seen=new Set();
+ for(const r of dbList){
+  if(r[1]&&r[1].startsWith(q)&&!seen.has(r[1])){seen.add(r[1]);out.push(r);if(out.length>=5)break}
+ }
+ return out;
+}
+function scanPreview(){
+ const q=$("scan").value.trim(),c=$("spres"),sg=$("ssug");
+ scanFound=null;sg.innerHTML="";$("kb").disabled=true;
+ if(!q){c.hidden=true;return}
+ c.hidden=false;
+ const f=lookup(q,false);
+ if(f&&f.nodb){c.className="pres";c.textContent="ยังไม่มีฐานข้อมูลสินค้า · เพิ่มรหัส "+q+" แล้วกรอกชื่อในแถวเอง";scanFound={nodb:true};$("kb").disabled=false;return}
+ if(f){c.className="pres good";c.innerHTML=`<code>Art ${esc(f.a)}</code><div>${esc(f.n)}</div>`;scanFound=f;$("kb").disabled=false;return}
+ const sug=suggest(q);
+ if(sug.length){
+  c.className="pres";c.textContent="เลือกรายการที่ต้องการ หรือพิมพ์ต่อให้ครบ";
+  sg.innerHTML=sug.map(r=>`<button type="button" class="sgi" data-art="${esc(r[1])}"><b>${esc(r[1])}</b>${esc(r[3])}</button>`).join("");
+ }else{
+  c.className="pres bad";c.textContent=q.length>=4?`ไม่พบ "${q}" ในฐานข้อมูล`:"พิมพ์ Art No หรือบาร์โค้ดให้ครบ";
+ }
+}
+$("scan").addEventListener("input",scanPreview);
+$("ssug").addEventListener("click",e=>{const b=e.target.closest(".sgi");if(!b)return;$("scan").value=b.dataset.art;scanPreview();$("scan").focus()});
+$("kb").onclick=()=>{if(scanFound)scan();else $("scan").focus()};
 
 /* เสียง/สั่นแจ้งผลการสแกน */
 let actx=null;
@@ -719,13 +765,12 @@ async function closeCam(){
 }
 $("cclose").onclick=closeCam;$("cdone").onclick=closeCam;
 
-/* ปุ่มสแกนปุ่มเดียว: บนอุปกรณ์สัมผัส แตะช่องสแกน = เปิดกล้อง (ช่องเป็น readonly ไม่เด้งคีย์บอร์ด) เครื่อง Handheld ยิงได้เลย กด ⌨ เพื่อพิมพ์เอง */
-const touch=matchMedia("(pointer:coarse)").matches,sc=$("scan");
-function camMode(on){sc.readOnly=on;sc.placeholder=on?"แตะเพื่อสแกนด้วยกล้อง":"บาร์โค้ด หรือ Art No";$("kb").setAttribute("aria-pressed",String(!on))}
-if(touch)camMode(true);
-sc.addEventListener("click",()=>{if(sc.readOnly)openCam()});
-const ico=document.querySelector(".field svg");
-ico.style.cursor="pointer";ico.setAttribute("role","button");ico.setAttribute("aria-label","สแกนด้วยกล้อง");ico.removeAttribute("aria-hidden");ico.onclick=openCam;
+/* การสแกน 3 แบบ:
+   1) Handheld (เลเซอร์) ยิงได้ทันทีไม่ต้องคลิก — ช่องซ่อน sink รับข้อมูลอยู่ตลอด (ดูฟังก์ชัน keepSink)
+   2) แตะช่องค้นหาแล้วพิมพ์เลขได้เลย (แป้นตัวเลข) กด Enter หรือปุ่ม 🔍 เพื่อค้นหา
+   3) แตะไอคอนบาร์โค้ดทางซ้ายของช่อง เพื่อสแกนด้วยกล้องมือถือ */
+const touch=matchMedia("(pointer:coarse)").matches;
+$("camBtn").onclick=openCam;
 
 /* Handheld: ช่องซ่อนรับข้อมูลจากเครื่องสแกน (ไม่เด้งคีย์บอร์ด) รับได้ทั้ง key event และแบบ IME ของ Android */
 const sink=$("sink");
