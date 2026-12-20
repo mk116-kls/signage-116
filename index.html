@@ -205,9 +205,16 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .b-F4A3,.chip[data-s="F4A3"],.chip[data-b="F4A3"]{--bb:#f5e9da;--bp:#ead7bd;--bf:#7c4a1e;--bd:#c08a5a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-F4A3,:root:not([data-theme="light"]) .chip[data-s="F4A3"],:root:not([data-theme="light"]) .chip[data-b="F4A3"]{--bb:#3a2a1c;--bp:#523a25;--bf:#ead7bd;--bd:#c08a5a}}
 :root[data-theme="dark"] .b-F4A3,:root[data-theme="dark"] .chip[data-s="F4A3"],:root[data-theme="dark"] .chip[data-b="F4A3"]{--bb:#3a2a1c;--bp:#523a25;--bf:#ead7bd;--bd:#c08a5a}
+/* การแจ้งเตือนลอย (toast): ผู้ใช้เห็นเมื่อคำขอของตัวเองเปลี่ยนเป็น "พิมพ์แล้ว" */
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:90;pointer-events:none;padding:0 12px}
+.toast{pointer-events:auto;max-width:520px;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--ok);border-left:6px solid var(--ok);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.toast b{display:block}
+.toast small{display:block}
 </style>
 </head>
 <body>
+<!-- พื้นที่แสดงการแจ้งเตือนลอยด้านบน (เช่น "ป้ายที่ขอพิมพ์แล้ว") -->
+<div id="toasts" aria-live="polite"></div>
 <!-- ช่องรับข้อมูลที่ซ่อนอยู่ ใช้รับค่าจากเครื่องสแกน Handheld โดยไม่เด้งคีย์บอร์ดบนมือถือ (ดูฟังก์ชัน keepSink) -->
 <input id="sink" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none">
 <!-- แถบหัวเว็บสีม่วง: ชื่อระบบ สาขา และป้ายแสดงผู้ใช้งานปัจจุบัน (กดเพื่อเปลี่ยนผู้ใช้) -->
@@ -821,6 +828,7 @@ async function loadRequests(quiet){
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||"error");
   reqData=j.requests||[];
+  checkPrinted(reqData);
   if(!quiet)$("rqmsg").textContent="อัปเดตล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
   drawRequests();
  }catch(e){$("rqmsg").textContent="โหลดรายการคำขอไม่สำเร็จ ("+(e.message||e)+") · กดรีเฟรชอีกครั้ง"}
@@ -877,13 +885,51 @@ $("rqlist").addEventListener("click",e=>{
  const q=h.parentElement;q.classList.toggle("open");
  if(q.classList.contains("open"))openReq.add(q.dataset.id);else openReq.delete(q.dataset.id);
 });
+/* ===== แจ้งผู้ใช้เมื่อคำขอของตัวเองเปลี่ยนเป็น "พิมพ์แล้ว" (ทำงานเมื่อเปิดหน้าเว็บอยู่) =====
+   วิธีทำงาน: ทุกครั้งที่โหลดรายการคำขอ จะเทียบจำนวนรายการที่ "พิมพ์แล้ว" กับครั้งก่อน ถ้าเพิ่มขึ้นจึงแจ้งเตือน
+   (โหลดครั้งแรกหลังเข้าสู่ระบบใช้เป็นจุดเทียบ ไม่แจ้ง) ถ้าปิดหน้าเว็บ/พักหน้าจอ จะแจ้งทันทีที่กลับมาเปิดหน้า */
+let prevDone=null; /* รหัสคำขอ -> จำนวนรายการที่พิมพ์แล้วครั้งก่อน (null = ยังไม่ได้ตั้งจุดเทียบ) */
+const baseTitle=document.title;
+const clearTitle=()=>{document.title=baseTitle};
+function chime(){ /* เสียงติ๊ง 3 โน้ตขึ้น + สั่น ต่างจากเสียงผิดพลาด */
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended")actx.resume();
+  const t0=actx.currentTime;
+  [[880,0],[1175,.14],[1568,.28]].forEach(([f,st])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.14,t0+st);g.gain.exponentialRampToValueAtTime(.001,t0+st+.22);o.connect(g);g.connect(actx.destination);o.start(t0+st);o.stop(t0+st+.25)});
+ }catch(e){}
+ try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+}
+function toast(title,msg){
+ const el=document.createElement("div");el.className="toast";
+ el.innerHTML=`<span style="font-size:1.4rem">✅</span><span style="flex:1;min-width:0"><b>${esc(title)}</b><small style="color:var(--muted)">${esc(msg)}</small></span><span style="color:var(--muted)">✕</span>`;
+ el.onclick=()=>{el.remove();clearTitle()};
+ $("toasts").appendChild(el);setTimeout(()=>el.remove(),30000);
+}
+function checkPrinted(list){
+ const cur={};
+ list.forEach(q=>{cur[q.id]=q.items.filter(i=>i.status==="พิมพ์แล้ว").length});
+ if(prevDone&&!who.admin){
+  list.forEach(q=>{
+   const total=q.items.length,d=cur[q.id],p=prevDone[q.id]||0;
+   if(d<=p)return;
+   const full=d===total,title=full?"ป้ายที่ขอพิมพ์แล้ว ✓":"ป้ายที่ขอพิมพ์แล้วบางส่วน";
+   const msg="คำขอเวลา "+q.time+" · "+total+" รายการ"+(full?"":" (พิมพ์แล้ว "+d+"/"+total+")");
+   toast(title,msg);chime();
+   if(document.hidden)document.title="✅ ป้ายพิมพ์แล้ว · "+baseTitle;
+  });
+ }
+ prevDone=cur;
+}
+window.addEventListener("focus",clearTitle);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)clearTitle()});
 $("rqr").onclick=()=>loadRequests();
 /* รีเฟรชอัตโนมัติทุก 45 วินาที และเมื่อกลับมาเปิดแท็บ / ถ้าข้ามวัน (เวลาไทย) จะล้างรายการรอพิมพ์และรายการคำขอทั้งหมด */
 const dayKey=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"});
 let lastDay=dayKey();
 setInterval(()=>{
  if(document.hidden)return;
- if(dayKey()!==lastDay){lastDay=dayKey();rows=[];drawRows();reqData=[];openReq.clear();drawRequests()}
+ if(dayKey()!==lastDay){lastDay=dayKey();rows=[];drawRows();reqData=[];prevDone=null;openReq.clear();drawRequests()}
  loadRequests(true);
 },45000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("who").style.display!=="flex")loadRequests(true)});
@@ -938,7 +984,7 @@ async function saveWho(){
   adminPin="";who={name,dept:pick,admin:false};
   try{localStorage.setItem("ptr_who",JSON.stringify({name,dept:pick}))}catch(e){}
  }
- signedIn=true;renderMe();applyRole();reqData=[];openReq.clear();drawRequests();loadRequests();$("who").style.display="none";$("scan").focus();
+ signedIn=true;prevDone=null;renderMe();applyRole();reqData=[];openReq.clear();drawRequests();loadRequests();$("who").style.display="none";$("scan").focus();
 }
 ["auser","apin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveWho()}}));
 $("go").onclick=saveWho;
