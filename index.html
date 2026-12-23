@@ -223,6 +223,41 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .sgi b{font-family:ui-monospace,Menlo,Consolas,monospace;margin-right:8px}
 #spres:not([hidden]){margin-bottom:12px!important}
 @media (max-width:760px){.addb{flex:1}}
+/* หน้าเลือกประเภทป้าย (.hbtn) และโหมดเรียวการ์ด (#app.rc = ซ่อนส่วนเลือกขนาด) */
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:20px;border:2px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.hbtn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.hbtn .hi{font-size:2rem;line-height:1.1}
+.hbtn b{font-size:1.2rem}
+.hbtn small{color:var(--muted);font-weight:600}
+.hbtn .hd{color:var(--muted);font-size:.85rem;margin-top:6px}
+.hb-s{background:#dbeafe;border-color:#93c5fd}.hb-r{background:#cffafe;border-color:#67e8f9}
+.hb-s b,.hb-r b{color:#0f172a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hb-s{background:#1e2f5a;border-color:#3b5aa8}:root:not([data-theme="light"]) .hb-r{background:#12363f;border-color:#1f6b7d}:root:not([data-theme="light"]) .hb-s b,:root:not([data-theme="light"]) .hb-r b{color:#f1f5f9}}
+:root[data-theme="dark"] .hb-s{background:#1e2f5a;border-color:#3b5aa8}:root[data-theme="dark"] .hb-r{background:#12363f;border-color:#1f6b7d}:root[data-theme="dark"] .hb-s b,:root[data-theme="dark"] .hb-r b{color:#f1f5f9}
+#app.rc .grid{grid-template-columns:52px minmax(0,1fr) 150px 44px}
+#app.rc .th>div:nth-child(3){display:none}
+#app.rc .sz,#app.rc .bulk{display:none}
+@media (max-width:760px){.hgrid{grid-template-columns:1fr}#app.rc .grid{grid-template-columns:52px minmax(0,1fr) 40px;grid-template-areas:"bd pd dl" "cp cp cp"}}
+/* สีป้ายเรียวการ์ด (RC): ฟ้าอมเขียวอ่อน */
+.b-RC{--bb:#cffafe;--bp:#a5f3fc;--bf:#155e75;--bd:#22d3ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-RC{--bb:#12363f;--bp:#194b58;--bf:#a5f3fc;--bd:#22d3ee}}
+:root[data-theme="dark"] .b-RC{--bb:#12363f;--bp:#194b58;--bf:#a5f3fc;--bd:#22d3ee}
+/* กลุ่มปุ่มมุมขวาบน: หน้าหลัก + ผู้ใช้ — ชื่อผู้ใช้ไม่ถูกตัดเมื่อมีที่ว่าง */
+.hdrR{display:flex;gap:8px;align-items:center;min-width:0;max-width:75%;justify-content:flex-end}
+.hdrR .me{max-width:none;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdrR #homeBtn{flex:none}
+@media (max-width:520px){
+ .top .in2{gap:8px}
+ .hdrR .hl{display:none}
+ .hdrR{flex:none;max-width:none}
+ .hdrR #me{max-width:140px}
+ .brand{flex:1 1 auto;min-width:0}
+ .brand>div:last-child{min-width:0}
+ .brand b,.brand small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .brand b{font-size:.95rem}
+ .me{padding:9px 12px}
+}
 </style>
 </head>
 <body>
@@ -232,18 +267,30 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <input id="sink" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none">
 <!-- แถบหัวเว็บสีม่วง: ชื่อระบบ สาขา และป้ายแสดงผู้ใช้งานปัจจุบัน (กดเพื่อเปลี่ยนผู้ใช้) -->
 <header class="top"><div class="in2">
-  <div class="brand"><div class="logo">🏷️</div><div><b>ขอป้ายราคา</b><small>📍 สาขากาฬสินธุ์</small></div></div>
-  <button class="me" id="me" type="button" title="เปลี่ยนผู้ใช้งาน">👤 เลือกผู้ใช้งาน</button>
+  <div class="brand"><div class="logo">🏷️</div><div><b id="brandT">ขอป้าย</b><small>📍 สาขากาฬสินธุ์<span id="modeTag"></span></small></div></div>
+  <div class="hdrR"><button class="me" id="homeBtn" type="button" hidden title="กลับหน้าเลือกประเภทป้าย">⌂<span class="hl"> หน้าหลัก</span></button><button class="me" id="me" type="button" title="เปลี่ยนผู้ใช้งาน">👤 เลือกผู้ใช้งาน</button></div>
 </div></header>
-<!-- เนื้อหาหลักของหน้า -->
-<div class="wrap">
+<!-- หน้าเลือกประเภทป้าย: ขึ้นหลังกรอกชื่อ/เลือกแผนก — ป้ายราคา (Signage) หรือ ป้ายเรียวการ์ด (Railcard) แยกรายการและคำขอกัน -->
+<div class="wrap" id="home" hidden>
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:1.25rem">เลือกประเภทป้ายที่ต้องการขอ</h2>
+    <p class="hint" id="homeWho" style="margin:0 0 16px"></p>
+    <div class="hgrid">
+      <button type="button" class="hbtn hb-s" data-mode="signage"><span class="hi">🏷️</span><b>ป้ายราคา</b><small>Signage</small><span class="hd">ขนาด A3–A6 และป้ายรวมหลาย Art No</span></button>
+      <button type="button" class="hbtn hb-r" data-mode="railcard"><span class="hi">🧾</span><b>ป้ายเรียวการ์ด</b><small>Railcard</small><span class="hd">ไม่ต้องเลือกขนาด · ระบุจำนวนอย่างเดียว</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- เนื้อหาหลักของหน้า (ทั้งป้ายราคาและเรียวการ์ดใช้หน้าเดียวกัน เรียวการ์ดซ่อนส่วนเลือกขนาด) -->
+<div class="wrap" id="app" hidden>
 
   <!-- การ์ดที่ 1: ส่วนสแกน/ค้นหา (ช่องสแกน ปุ่ม PLU ปุ่มพิมพ์เอง แถบสถานะฐานข้อมูล และปุ่มนำเข้าสำหรับผู้ดูแล) -->
   <div class="card">
     <div class="drop">
       <span class="badge">▤ พร้อมสแกน</span>
       <h2>ยิงบาร์โค้ดสินค้าได้เลย</h2>
-      <p>ยิงด้วย Handheld ได้ทันที · แตะช่องแล้วพิมพ์เลขได้เลย · แตะไอคอนบาร์โค้ดทางซ้ายเพื่อสแกนด้วยกล้อง · F1–F4 เปลี่ยนขนาดป้ายทั้งหมด</p>
+      <p id="scanHint">ยิงด้วย Handheld ได้ทันที · แตะช่องแล้วพิมพ์เลขได้เลย · แตะไอคอนบาร์โค้ดทางซ้ายเพื่อสแกนด้วยกล้อง<span id="fkeyHint"> · F1–F4 เปลี่ยนขนาดป้ายทั้งหมด</span></p>
     </div>
     <div class="scanrow">
       <div class="field">
@@ -386,9 +433,9 @@ const MULTI=["2A3","F4A3","F5A3","F4","F5A4","F8"];
 const FMT={
  A3:{l:"A3",p:"A3",n:1,full:"A3"},A4:{l:"A4",p:"A4",n:1,full:"A4"},A5:{l:"A5",p:"A5",n:1,full:"A5"},A6:{l:"A6",p:"A6",n:1,full:"A6"},
  F5A3:{l:"F5",p:"A3",n:2,full:"F5 (A3)"},"2A3":{l:"2A3",p:"A3",n:2,full:"2A3 (A3)"},
- F5A4:{l:"F5",p:"A4",n:2,full:"F5 (A4)"},F4A3:{l:"F4",p:"A3",n:3,full:"F4 (A3)"},F4:{l:"F4",p:"A4",n:3,full:"F4 (A4)"},F8:{l:"F8",p:"A4",n:4,full:"F8 (A4)"}
+ F5A4:{l:"F5",p:"A4",n:2,full:"F5 (A4)"},F4A3:{l:"F4",p:"A3",n:3,full:"F4 (A3)"},F4:{l:"F4",p:"A4",n:3,full:"F4 (A4)"},F8:{l:"F8",p:"A4",n:4,full:"F8 (A4)"},RC:{l:"RC",p:"",n:1,full:"เรียวการ์ด"}
 };
-const ALLF=[...SZ,...MULTI];
+const ALLF=[...SZ,...MULTI,"RC"]; /* RC = ป้ายเรียวการ์ด (ไม่มีขนาด) */
 const FKEY=Object.fromEntries(Object.entries(FMT).map(([k,v])=>[v.full,k])); /* ชื่อเต็ม -> รหัสรูปแบบ (ใช้กำหนดสีในรายการคำขอวันนี้) */
 /* DEMO = ชื่อสินค้าตัวอย่าง 4 รายการ ใช้เติมชื่อให้เฉพาะตอนยังไม่ได้นำเข้าฐานข้อมูลจริง (ไม่ได้ใส่ลงรายการรอพิมพ์เอง) */
 const DEMO={"162825":"เฟรนโลฟ 270 กรัม","159466":"ขนมปังเวียนนา 250กรัม","260935":"สวิสโรลคอฟฟี่ 70 ก. X 8 ชิ้นX1","102024":"ส.ขอนแก่น ไส้กรอกอีสานสด 900 ก.X1"};
@@ -414,7 +461,9 @@ function drawBulk(){
  $("bulk").innerHTML=chips(bulk,"data-b");
  $("bulk").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>setBulk(b.dataset.b));
 }
-function setBulk(s){bulk=s;rows.forEach(r=>r.size=s);drawBulk();drawRows()}
+function setBulk(s){
+ if(mode==="railcard")return; /* เรียวการ์ดไม่มีขนาด */
+bulk=s;rows.forEach(r=>r.size=s);drawBulk();drawRows()}
 
 /* drawRows: วาดตารางรายการรอพิมพ์ใหม่ทั้งหมดจากตัวแปร rows (เรียกทุกครั้งที่ข้อมูลเปลี่ยน) */
 /* buildUnits: จัดรายการเป็น "หน่วยพิมพ์" — ป้ายใบเดียว (row) หรือป้ายรวมหลายช่อง (tag)
@@ -512,7 +561,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cfm").style.disp
 function summary(){
  const by=sheetsBy(),total=Object.values(by).reduce((a,b)=>a+b,0);
  $("p1").textContent=rows.length+" รายการ";$("p2").textContent=total+" ป้าย";
- $("tot").innerHTML=`<b>${rows.length} รายการ</b>`+ALLF.filter(k=>by[k]).map(k=>`<span>${FMT[k].full}: ${by[k]} แผ่น</span>`).join("");
+ $("tot").innerHTML=`<b>${rows.length} รายการ</b>`+ALLF.filter(k=>by[k]).map(k=>`<span>${FMT[k].full}: ${by[k]} ${k==="RC"?"ป้าย":"แผ่น"}</span>`).join("");
 }
 
 /* database: Map ในหน่วยความจำ + เก็บถาวรใน IndexedDB */
@@ -643,7 +692,7 @@ function similar(q){
  for(const r of dbList){if((r[0]&&r[0].endsWith(tail))||(r[1]&&r[1].includes(dg))){out.push(r);if(out.length>=3)break}}
  return out;
 }
-const curSize=()=>bulk||"A3";
+const curSize=()=>mode==="railcard"?"RC":(bulk||"A3");
 /* addItem: เพิ่มรายการเข้าตาราง ถ้ามี Art No เดิมอยู่แล้วจะบวกจำนวนเพิ่มแทนการเพิ่มแถวซ้ำ */
 function addItem(code,name,qty){
  let r=rows.find(x=>x.code===code);
@@ -657,6 +706,7 @@ function addItem(code,name,qty){
 /* scan: ตัวกลางของการสแกนทุกแบบ (พิมพ์ / Handheld / กล้อง) รับรหัส -> lookup -> addItem -> เสียงสำเร็จหรือเสียงผิดพลาด */
 /* scanning */
 function scan(code){
+ if(!mode)return; /* ยังอยู่หน้าเลือกประเภทป้าย: ไม่รับการสแกน */
  const q=(code!==undefined?String(code):$("scan").value).trim();if(!q)return;
  const f=lookup(q,false);
  if(f&&f.nodb){addItem(q,DEMO[q]||"",1);dbStatus(`เพิ่ม ${q} · ยังไม่มีฐานข้อมูล กรอกชื่อในแถวเอง`)}
@@ -840,7 +890,7 @@ function reqItems(){
 }
 /* reqText: ข้อความสรุปคำขอ (ใช้ตอนไม่ได้ตั้ง NOTIFY_URL และส่งไปกับคำขอ) */
 function reqText(items,by){
- return "คำขอป้ายราคา · สาขากาฬสินธุ์\nผู้ขอ: "+(who.name||"-")+" · "+(who.dept||"-")+"\n"+"-".repeat(28)+"\n"+items.map((i,n)=>`${n+1}. [${i.art||"-"}] ${i.name||"-"} | ${i.size}${i.tag?` ป้ายที่ ${i.tag} ช่อง ${i.slot}/${i.slots}`:""} x ${i.copies}`).join("\n")+"\n"+"-".repeat(28)+"\nสรุป: "+Object.entries(by).map(([k,v])=>k+" "+v+" แผ่น").join(", ");
+ return (mode==="railcard"?"คำขอป้ายเรียวการ์ด":"คำขอป้ายราคา")+" · สาขากาฬสินธุ์\nผู้ขอ: "+(who.name||"-")+" · "+(who.dept||"-")+"\n"+"-".repeat(28)+"\n"+items.map((i,n)=>`${n+1}. [${i.art||"-"}] ${i.name||"-"} | ${i.size}${i.tag?` ป้ายที่ ${i.tag} ช่อง ${i.slot}/${i.slots}`:""} x ${i.copies}`).join("\n")+"\n"+"-".repeat(28)+"\nสรุป: "+Object.entries(by).map(([k,v])=>k+" "+v+" แผ่น").join(", ");
 }
 /* notifyAdmin: รวบรวมรายการที่ขอแล้ว POST ไปที่ NOTIFY_URL (ส่งแบบ text/plain ไม่ตั้ง header เพื่อไม่ให้เกิด preflight กับ Apps Script)
    สำเร็จ = ล้างรายการรอพิมพ์ + เสียงสำเร็จ + โหลดรายการคำขอวันนี้ใหม่ / ไม่สำเร็จ = เสียงเตือน (รายการยังอยู่ ไม่หาย) */
@@ -850,7 +900,7 @@ async function notifyAdmin(sel){
  ALLF.forEach(k=>{if(byK[k])by[FMT[k].full]=byK[k]});
  const total=Object.values(by).reduce((a,b)=>a+b,0);
  const text=reqText(items,by);
- const payload={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),branch:"กาฬสินธุ์",user:who.name,dept:who.dept,total,bySize:by,items,text};
+ const payload={type:mode,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),branch:"กาฬสินธุ์",user:who.name,dept:who.dept,total,bySize:by,items,text};
  $("send").disabled=true;$("rqmsg").textContent="กำลังส่งคำขอ…";
  try{
   const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify(payload)});
@@ -871,10 +921,10 @@ let adminPin="",signedIn=false,reqData=[];
 const openReq=new Set(); /* เก็บรหัสคำขอที่กางดูอยู่ ไม่ให้ยุบเองตอนรีเฟรช */
 const thDate=()=>new Date().toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Bangkok"});
 async function loadRequests(quiet){
- if(!NOTIFY_URL||!signedIn)return;
+ if(!NOTIFY_URL||!signedIn||!mode)return;
  if(!quiet)$("rqmsg").textContent="กำลังโหลด…";
  try{
-  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify({action:"list",scope:who.admin?"all":"mine",user:who.name,dept:who.dept,pin:who.admin?adminPin:""})});
+  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify({type:mode,action:"list",scope:who.admin?"all":"mine",user:who.name,dept:who.dept,pin:who.admin?adminPin:""})});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||"error");
   reqData=j.requests||[];
@@ -898,7 +948,8 @@ function rqItems(q){
 function drawRequests(){
  const admin=!!who.admin;
  $("rqcard").hidden=!NOTIFY_URL||!signedIn;
- $("rqt").textContent=admin?"คำขอวันนี้ (ทุกคน)":"คำขอของฉันวันนี้";
+ const tn=mode?MODES[mode].name:"";
+ $("rqt").textContent=admin?"คำขอ"+tn+"วันนี้ (ทุกคน)":"คำขอ"+tn+"ของฉันวันนี้";
  $("rqdate").textContent=thDate();
  const by={},people=new Set();let total=0;
  reqData.forEach(q=>{people.add(q.user+"|"+q.dept);q.items.forEach(i=>{if(i.slot&&Number(i.slot)!==1)return;by[i.size]=(by[i.size]||0)+i.copies;total+=i.copies})});
@@ -921,7 +972,7 @@ async function markRequest(id,to,btn){
  if(!who.admin||!NOTIFY_URL)return;
  btn.disabled=true;$("rqmsg").textContent="กำลังบันทึกสถานะ…";
  try{
-  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify({action:"mark",id,status:to,pin:adminPin})});
+  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify({type:mode,action:"mark",id,status:to,pin:adminPin})});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||"error");
   beep(true);$("rqmsg").textContent="บันทึกแล้ว ✓ ("+j.updated+" รายการ → "+to+")";
@@ -979,7 +1030,7 @@ const dayKey=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"}
 let lastDay=dayKey();
 setInterval(()=>{
  if(document.hidden)return;
- if(dayKey()!==lastDay){lastDay=dayKey();rows=[];drawRows();reqData=[];prevDone=null;openReq.clear();drawRequests()}
+ if(dayKey()!==lastDay){lastDay=dayKey();rows=[];store.signage=[];store.railcard=[];drawRows();reqData=[];prevDone=null;openReq.clear();drawRequests()}
  loadRequests(true);
 },45000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("who").style.display!=="flex")loadRequests(true)});
@@ -1034,12 +1085,41 @@ async function saveWho(){
   adminPin="";who={name,dept:pick,admin:false};
   try{localStorage.setItem("ptr_who",JSON.stringify({name,dept:pick}))}catch(e){}
  }
- signedIn=true;prevDone=null;renderMe();applyRole();reqData=[];openReq.clear();drawRequests();loadRequests();$("who").style.display="none";$("scan").focus();
+ signedIn=true;prevDone=null;renderMe();applyRole();reqData=[];openReq.clear();$("who").style.display="none";
+ if(mode){drawRequests();loadRequests();$("scan").focus()}else showHome();
 }
 ["auser","apin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveWho()}}));
 $("go").onclick=saveWho;
 $("wname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveWho()}});
 $("me").onclick=openWho;
+/* ===== ประเภทคำขอ: signage = ป้ายราคา / railcard = ป้ายเรียวการ์ด =====
+   ใช้หน้าเดียวกัน แต่รายการรอพิมพ์ (store) และคำขอวันนี้ (ส่ง/โหลดด้วย type) แยกกันทั้งหมด
+   เรียวการ์ดไม่มีการเลือกขนาด: ทุกแถวเป็นรูปแบบ "RC" ระบุจำนวนอย่างเดียว */
+const MODES={signage:{name:"ป้ายราคา",en:"Signage"},railcard:{name:"ป้ายเรียวการ์ด",en:"Railcard"}};
+let mode=null;
+const store={signage:rows,railcard:[]};
+function showHome(){ /* ไปหน้าเลือกประเภท */
+ if(mode)store[mode]=rows;
+ mode=null;
+ $("home").hidden=false;$("app").hidden=true;$("homeBtn").hidden=true;
+ $("brandT").textContent="ขอป้าย";$("modeTag").textContent="";
+ $("homeWho").textContent="ผู้ใช้งาน: "+(who.admin?"ผู้ดูแลระบบ":who.name+" · "+who.dept);
+}
+function setMode(m){ /* เข้าหน้าป้ายราคา หรือ เรียวการ์ด */
+ if(mode)store[mode]=rows;
+ mode=m;rows=store[m];
+ $("home").hidden=true;$("app").hidden=false;$("homeBtn").hidden=false;
+ $("app").classList.toggle("rc",m==="railcard");
+ $("fkeyHint").hidden=m==="railcard";
+ $("brandT").textContent="ขอ"+MODES[m].name;$("modeTag").textContent=" · "+MODES[m].en;
+ reqData=[];openReq.clear();prevDone=null;
+ $("scan").value="";scanPreview();
+ drawBulk();drawRows();drawRequests();loadRequests();
+ try{window.scrollTo(0,0)}catch(e){}
+}
+document.querySelectorAll(".hbtn").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$("homeBtn").onclick=showHome;
+
 /* ===== เริ่มต้นการทำงาน: แสดงชื่อผู้ใช้ -> วาดรายการ -> โหลดข้อมูลสินค้าในเครื่อง -> ตรวจ items.json ใหม่จาก GitHub -> เปิดหน้าต่างเลือกผู้ใช้ ===== */
 renderMe();applyRole();drawBulk();drawRows();loadDB().then(syncRemote);openWho();
 </script>
