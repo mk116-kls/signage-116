@@ -1058,7 +1058,7 @@ $("send").onclick=()=>{
  go();
 };
 /* ===== ผู้ใช้งาน: DEPTS = รายการแผนกในหน้าต่าง "ใครกำลังใช้งาน?", who = ผู้ใช้ปัจจุบัน (ชื่อ แผนก admin) ===== */
-const DEPTS=[["FRUIT & VEGETABLES","🥬"],["BUTCHERY","🥩"],["FISH","🐟"],["BAKERY","🥖"],["FROZEN","🧊"],null,["DRY FOOD","🥫"],["NON FOOD","🔌"]];
+const DEPTS=[["F & V","🥬"],["BUTCHERY","🥩"],["FISH","🐟"],["BAKERY","🥖"],["FROZEN","🧊"],null,["DRY FOOD","🥫"],["NON FOOD","🔌"]];
 let who={name:"",dept:""},pick="";
 try{const s=JSON.parse(localStorage.getItem("ptr_who")||"null");if(s&&s.name)who=s}catch(e){}
 function renderMe(){$("me").textContent=who.name?(who.admin?"🔑 ":"👤 ")+who.name+" · "+(who.admin?"ผู้ดูแลระบบ":who.dept):"👤 เลือกผู้ใช้งาน"}
