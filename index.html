@@ -99,7 +99,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .dlg label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
 .dlg .nm{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:0 14px;margin-bottom:16px}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
-.dept{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;text-align:left;cursor:pointer}
+.dept{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.95rem;letter-spacing:.02em;text-align:left;cursor:pointer}
+.dept.short{font-size:1.1rem}
 .dept span{font-size:1.4rem}
 .dept[aria-pressed="true"]{border:2px solid #115e4b;background:var(--soft)}
 .go{width:100%;height:52px;border:0;border-radius:26px;background:#115e4b;color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
@@ -238,6 +239,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 #app.rc .grid{grid-template-columns:52px minmax(0,1fr) 150px 44px}
 #app.rc .th>div:nth-child(3){display:none}
 #app.rc .sz,#app.rc .bulk{display:none}
+#app.adm #scancard .drop,#app.adm #scancard .scanrow,#app.adm #scancard #spres,#app.adm #scancard #ssug,#app.adm #scancard #dgo,#app.adm #pendcard{display:none!important}
+.admtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.admtabs .btn.on{background:var(--accent);color:#fff;border-color:transparent}
+#allBtn[hidden]{display:none!important}
+#allBtn{margin:0 0 16px;width:100%;justify-content:center;padding:18px 20px;font-size:1.15rem;font-weight:700;border-radius:16px}
 @media (max-width:760px){.hgrid{grid-template-columns:1fr}#app.rc .grid{grid-template-columns:52px minmax(0,1fr) 40px;grid-template-areas:"bd pd dl" "cp cp cp"}}
 /* สีป้ายเรียวการ์ด (RC): ฟ้าอมเขียวอ่อน */
 .b-RC{--bb:#cffafe;--bp:#a5f3fc;--bf:#155e75;--bd:#22d3ee}
@@ -275,6 +281,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   <div class="card">
     <h2 style="margin:0 0 4px;font-size:1.25rem">เลือกประเภทป้ายที่ต้องการขอ</h2>
     <p class="hint" id="homeWho" style="margin:0 0 16px"></p>
+    <button type="button" class="btn" id="allBtn" hidden>📋 คำขอทั้งหมด (ผู้ดูแล)</button>
     <div class="hgrid">
       <button type="button" class="hbtn hb-s" data-mode="signage"><span class="hi">🏷️</span><b>ป้ายราคา</b><small>Signage</small><span class="hd">ขนาด A3–A6 และป้ายรวมหลาย Art No</span></button>
       <button type="button" class="hbtn hb-r" data-mode="railcard"><span class="hi">🧾</span><b>ป้ายเรียวการ์ด</b><small>Railcard</small><span class="hd">ไม่ต้องเลือกขนาด · ระบุจำนวนอย่างเดียว</span></button>
@@ -286,7 +293,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <div class="wrap" id="app" hidden>
 
   <!-- การ์ดที่ 1: ส่วนสแกน/ค้นหา (ช่องสแกน ปุ่ม PLU ปุ่มพิมพ์เอง แถบสถานะฐานข้อมูล และปุ่มนำเข้าสำหรับผู้ดูแล) -->
-  <div class="card">
+  <div class="card" id="scancard">
+    <div class="admtabs" id="admtabs" hidden><button type="button" class="btn" data-am="signage">🏷️ ป้ายราคา</button><button type="button" class="btn" data-am="railcard">🧾 ป้ายเรียวการ์ด</button></div>
     <div class="drop">
       <span class="badge">▤ พร้อมสแกน</span>
       <h2>ยิงบาร์โค้ดสินค้าได้เลย</h2>
@@ -309,7 +317,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
   </div>
 
   <!-- การ์ดที่ 2: รายการรอพิมพ์ (ปุ่มเลือกขนาดทั้งหมด ปุ่มล้างทั้งหมด ตารางสินค้า สรุปจำนวน และปุ่มส่งคำขอ) -->
-  <div class="card">
+  <div class="card" id="pendcard">
     <div class="bar">
       <div class="ttl"><h3>รายการรอพิมพ์วันนี้</h3><span class="pill" id="p1">0 รายการ</span><span class="pill" id="p2">0 ป้าย</span></div>
       <div class="right">
@@ -706,6 +714,7 @@ function addItem(code,name,qty){
 /* scan: ตัวกลางของการสแกนทุกแบบ (พิมพ์ / Handheld / กล้อง) รับรหัส -> lookup -> addItem -> เสียงสำเร็จหรือเสียงผิดพลาด */
 /* scanning */
 function scan(code){
+ if(admView)return;
  if(!mode)return; /* ยังอยู่หน้าเลือกประเภทป้าย: ไม่รับการสแกน */
  const q=(code!==undefined?String(code):$("scan").value).trim();if(!q)return;
  const f=lookup(q,false);
@@ -1063,14 +1072,14 @@ let who={name:"",dept:""},pick="";
 try{const s=JSON.parse(localStorage.getItem("ptr_who")||"null");if(s&&s.name)who=s}catch(e){}
 function renderMe(){$("me").textContent=who.name?(who.admin?"🔑 ":"👤 ")+who.name+" · "+(who.admin?"ผู้ดูแลระบบ":who.dept):"👤 เลือกผู้ใช้งาน"}
 function drawDepts(){
- $("depts").innerHTML=DEPTS.map(d=>d?`<button type="button" class="dept" data-d="${d[0]}" aria-pressed="${d[0]===pick}"><span>${d[1]}</span>${d[0]}</button>`:"<span></span>").join("");
+ $("depts").innerHTML=DEPTS.map(d=>d?`<button type="button" class="dept${d[0].length<6?" short":""}" data-d="${d[0]}" aria-pressed="${d[0]===pick}"><span>${d[1]}</span>${d[0]}</button>`:"<span></span>").join("");
  $("depts").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{pick=b.dataset.d;$("werr").textContent="";drawDepts()});
 }
 function openWho(){pick=who.dept==="ADMIN"?"":who.dept;$("wname").value=who.name;$("apin").value="";$("auser").value="";$("apanel").style.display="none";$("wuser").style.display="block";$("alink").textContent="🔑 ผู้ดูแลระบบ? เข้าสู่ระบบ";$("werr").textContent="";drawDepts();$("who").style.display="flex";$("wname").focus()}
 /* ผู้ดูแลระบบ: PIN เก็บเป็นค่าแฮช SHA-256 (เปลี่ยน PIN แล้วคำนวณแฮชใหม่ของ "ptr-admin:"+PIN) */
-const ADMIN_HASH="fce4c20e589bd13be2bed04e816d5103f78ed54ec7f73eae14bec2e61c25838c";
+const ADMIN_HASH="b1c53259e70b3d0b724772730d5167a5f47a7c2023272c05808ee44a6ea12db6";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function applyRole(){$("impbox").hidden=!who.admin;dbStatus()}
+function applyRole(){$("impbox").hidden=!who.admin;$("allBtn").hidden=!who.admin;dbStatus()}
 $("alink").onclick=()=>{const on=$("apanel").style.display==="none";$("apanel").style.display=on?"block":"none";$("wuser").style.display=on?"none":"block";$("alink").textContent=on?"← กลับไปเข้าใช้งานทั่วไป":"🔑 ผู้ดูแลระบบ? เข้าสู่ระบบ";$("werr").textContent="";$(on?"auser":"wname").focus()};
 async function saveWho(){
  if($("apanel").style.display!=="none"){
@@ -1100,24 +1109,30 @@ let mode=null;
 const store={signage:rows,railcard:[]};
 function showHome(){ /* ไปหน้าเลือกประเภท */
  if(mode)store[mode]=rows;
- mode=null;
+ mode=null;admView=false;$("app").classList.remove("adm");
  $("home").hidden=false;$("app").hidden=true;$("homeBtn").hidden=true;
  $("brandT").textContent="ขอป้าย";$("modeTag").textContent="";
  $("homeWho").textContent="ผู้ใช้งาน: "+(who.admin?"ผู้ดูแลระบบ":who.name+" · "+who.dept);
 }
-function setMode(m){ /* เข้าหน้าป้ายราคา หรือ เรียวการ์ด */
+let admView=false; /* true = หน้า "คำขอทั้งหมด" ของผู้ดูแล: เห็นเฉพาะนำเข้าฐานข้อมูล + รายการคำขอ */
+function setMode(m,adm){ /* เข้าหน้าป้ายราคา หรือ เรียวการ์ด (adm = หน้าคำขอทั้งหมดของผู้ดูแล) */
  if(mode)store[mode]=rows;
+ admView=!!(adm&&who.admin);
+ $("app").classList.toggle("adm",admView);$("admtabs").hidden=!admView;
+ document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
  mode=m;rows=store[m];
  $("home").hidden=true;$("app").hidden=false;$("homeBtn").hidden=false;
  $("app").classList.toggle("rc",m==="railcard");
  $("fkeyHint").hidden=m==="railcard";
- $("brandT").textContent="ขอ"+MODES[m].name;$("modeTag").textContent=" · "+MODES[m].en;
+ $("brandT").textContent=admView?"คำขอทั้งหมด":"ขอ"+MODES[m].name;$("modeTag").textContent=" · "+MODES[m].en;
  reqData=[];openReq.clear();prevDone=null;
  $("scan").value="";scanPreview();
  drawBulk();drawRows();drawRequests();loadRequests();
  try{window.scrollTo(0,0)}catch(e){}
 }
 document.querySelectorAll(".hbtn").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$("allBtn").onclick=()=>setMode("signage",true);
+document.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>setMode(b.dataset.am,true));
 $("homeBtn").onclick=showHome;
 
 /* ===== เริ่มต้นการทำงาน: แสดงชื่อผู้ใช้ -> วาดรายการ -> โหลดข้อมูลสินค้าในเครื่อง -> ตรวจ items.json ใหม่จาก GitHub -> เปิดหน้าต่างเลือกผู้ใช้ ===== */
