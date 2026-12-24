@@ -1,5 +1,5 @@
 // ===== ตั้งค่า =====
-const SHEET_NAME = "คำขอป้ายราคา";    // ชีตคำขอป้ายราคา (Signage) ของ "วันนี้"  (แยกจากชีตเรียวการ์ด)
+const SHEET_NAME = "คำขอป้ายราคา";    // ชื่อชีตแบบเดิม (ชีตรวม / คำนำหน้าชีตขนาด) ใช้หาชีตเก่ามาเปลี่ยนชื่อ
 const HISTORY_NAME = "ประวัติป้ายราคา"; // ชีตที่ย้ายคำขอป้ายราคาของวันก่อนๆ ไปเก็บ (ทำโดย cleanupOld)
 const LEGACY_SHEET = "คำขอ", LEGACY_HISTORY = "ประวัติ"; // ชื่อเดิม: ถ้ายังมี จะถูกเปลี่ยนชื่ออัตโนมัติ (ข้อมูลไม่หาย)
 const TZ = "Asia/Bangkok";        // เขตเวลาที่ใช้ตัดวัน
@@ -13,16 +13,18 @@ const NOTIFY_EMAILS = "";         // เช่น "a@gmail.com,b@gmail.com" (เ
 const HEADER = ["เวลา", "รหัสคำขอ", "สาขา", "ผู้ขอ", "แผนก", "Art No", "จำนวน", "ขนาด", "ชื่อสินค้า", "สถานะ", "กระดาษ", "ป้ายที่", "ช่อง", "คู่กับ"];
 const NCOL = HEADER.length;
 // ===== ป้ายราคา: แยกคำขอเป็นคนละชีตตามขนาด/รูปแบบป้าย =====
-// ชื่อชีต = SHEET_NAME + " " + ขนาด เช่น "คำขอป้ายราคา A3", "คำขอป้ายราคา F8 (A4)" (สร้างเองตอนมีคำขอขนาดนั้นครั้งแรก)
+// ชื่อชีต = ชื่อขนาดอย่างเดียว เช่น "A3", "F8 (A4)" (สร้างเองตอนมีคำขอขนาดนั้นครั้งแรก)
+// ขนาดที่ไม่อยู่ใน SIZE_LABELS จะใช้ชื่อ "คำขอป้ายราคา <ขนาด>" กันไปชนกับชีตอื่น
 const SIZE_LABELS = ["A3", "A4", "A5", "A6", "2A3 (A3)", "F4 (A3)", "F5 (A3)", "F4 (A4)", "F5 (A4)", "F8 (A4)"];
 const safeName = s => String(s).replace(/[\[\]*?:\\\/']/g, "-"); // อักขระที่ชื่อชีตห้ามใช้
-const sizeSheetName = label => SHEET_NAME + " " + safeName(label);
+const sizeSheetName = label => SIZE_LABELS.indexOf(label) >= 0 ? label : SHEET_NAME + " " + safeName(label);
 // ชื่อชีตนี้เป็นชีตคำขอป้ายราคา (ชีตรวมเดิม หรือชีตแยกตามขนาด) หรือไม่
-const isSignageName = name => name === SHEET_NAME || name === LEGACY_SHEET || String(name).indexOf(SHEET_NAME + " ") === 0;
+const isSignageName = name => name === SHEET_NAME || name === LEGACY_SHEET || SIZE_LABELS.indexOf(name) >= 0 || String(name).indexOf(SHEET_NAME + " ") === 0;
 // ===== ป้ายเรียวการ์ด (Railcard): แยกชีตจากป้ายราคา ไม่มีคอลัมน์ขนาด =====
 // ลำดับคอลัมน์ (A-I): เวลา / รหัสคำขอ / สาขา / ผู้ขอ / แผนก / Art No / จำนวน / ชื่อสินค้า / สถานะ
-const RC_SHEET = "คำขอเรียวการ์ด";       // ชีตคำขอเรียวการ์ดของ "วันนี้"
-const RC_HISTORY = "ประวัติเรียวการ์ด";  // ชีตเก็บคำขอเรียวการ์ดของวันก่อนๆ
+const RC_SHEET = "RC";             // ชีตคำขอเรียวการ์ดของ "วันนี้"
+const RC_HISTORY = "ประวัติ RC";   // ชีตเก็บคำขอเรียวการ์ดของวันก่อนๆ
+const OLD_RC_SHEET = "คำขอเรียวการ์ด", OLD_RC_HISTORY = "ประวัติเรียวการ์ด"; // ชื่อเดิม: เปลี่ยนชื่ออัตโนมัติ (ข้อมูลไม่หาย)
 const RC_HEADER = ["เวลา", "รหัสคำขอ", "สาขา", "ผู้ขอ", "แผนก", "Art No", "จำนวน", "ชื่อสินค้า", "สถานะ"];
 const RC_NCOL = RC_HEADER.length;
 const isRc = d => !!d && d.type === "railcard"; // หน้าเว็บส่ง type = "railcard" มากับคำขอเรียวการ์ด (ไม่ส่ง = ป้ายราคา)
@@ -43,7 +45,7 @@ function dayStr(t) {
 // ตัวรับคำสั่งจากหน้าเว็บ: action = "list" (ดูรายการคำขอวันนี้) / "mark" (ผู้ดูแลเปลี่ยนสถานะพิมพ์) / ไม่มี action = ส่งคำขอใหม่
 function doPost(e) {
   try {
-    ensureSheetNames(); // ชีตชื่อเดิม "คำขอ"/"ประวัติ" จะถูกเปลี่ยนเป็น "คำขอป้ายราคา"/"ประวัติป้ายราคา" เอง
+    ensureSheetNames(); // ชีตชื่อเดิมจะถูกเปลี่ยนเป็นชื่อใหม่เอง
     const d = JSON.parse(e.postData.contents);
     if (d.action === "list") return out(listRequests(d));
     if (d.action === "mark") return out(markRequest(d));
@@ -262,13 +264,28 @@ const PRINTED_BG = "#e5e7eb"; // สีพื้นแถวที่พิม�
 const PRINTED_FG = "#6b7280"; // สีตัวอักษรแถวที่พิมพ์แล้ว (เทา)
 const isPrinted = r => String(r[9]) === "พิมพ์แล้ว"; // แถวป้ายราคา: สถานะอยู่คอลัมน์ J
 
-// เปลี่ยนชื่อชีตเดิม "คำขอ"/"ประวัติ" เป็นชื่อใหม่ (ถ้ายังไม่ได้เปลี่ยน) เพื่อแยกจากชีตเรียวการ์ดให้ชัด
+// เปลี่ยนชื่อชีตเดิมเป็นชื่อใหม่ (ถ้ายังไม่ได้เปลี่ยน) ข้อมูลในชีตอยู่ครบ
+//   "คำขอป้ายราคา A3" -> "A3" / "คำขอเรียวการ์ด" -> "RC" / "ประวัติเรียวการ์ด" -> "ประวัติ RC"
+// ถ้ามีชีตชื่อใหม่อยู่แล้วจะไม่เปลี่ยน (ไม่ทับข้อมูล)
 function ensureSheetNames() {
+  const pairs = [[LEGACY_SHEET, SHEET_NAME], [LEGACY_HISTORY, HISTORY_NAME],
+                 [OLD_RC_SHEET, RC_SHEET], [OLD_RC_HISTORY, RC_HISTORY]]
+    .concat(SIZE_LABELS.map(l => [SHEET_NAME + " " + safeName(l), sizeSheetName(l)]));
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[LEGACY_SHEET, SHEET_NAME], [LEGACY_HISTORY, HISTORY_NAME]].forEach(pair => {
-    const oldSheet = ss.getSheetByName(pair[0]);
-    if (oldSheet && !ss.getSheetByName(pair[1])) oldSheet.setName(pair[1]);
-  });
+  const names = ss.getSheets().map(sh => sh.getName());
+  const todo = pairs.filter(p => names.indexOf(p[0]) >= 0 && names.indexOf(p[1]) < 0);
+  if (!todo.length) return;
+  const lock = LockService.getScriptLock(); // กันสองคำขอเปลี่ยนชื่อพร้อมกัน
+  lock.waitLock(10000);
+  try {
+    todo.forEach(p => {
+      const oldSheet = ss.getSheetByName(p[0]);
+      if (oldSheet && !ss.getSheetByName(p[1])) oldSheet.setName(p[1]);
+    });
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ลงสีช่อง "ขนาด" (คอลัมน์ H) ตามรูปแบบป้าย และช่อง "กระดาษ" (คอลัมน์ K) ตามกระดาษ A3-A6
@@ -339,7 +356,7 @@ function onEdit(e) {
     const sh = e.range.getSheet();
     const name = sh.getName();
     const rc = name === RC_SHEET;
-    if (!rc && name !== SHEET_NAME && name !== LEGACY_SHEET) return;
+    if (!rc && !isSignageName(name)) return;
     const statusCol = rc ? 9 : 10;
     const rg = e.range;
     if (rg.getColumn() > statusCol || rg.getLastColumn() < statusCol) return; // ไม่ได้แก้คอลัมน์สถานะ
@@ -546,7 +563,7 @@ function cleanupRailcard() {
   }
 }
 
-// ย้ายคำขอป้ายราคาของวันก่อนๆ ไปชีต "ประวัติ"
+// ย้ายคำขอป้ายราคาของวันก่อนๆ ทุกขนาด ไปชีต "ประวัติป้ายราคา" ชีตเดียว
 function cleanupSignage() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
