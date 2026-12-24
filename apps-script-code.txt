@@ -29,7 +29,7 @@ const isRc = d => !!d && d.type === "railcard"; // หน้าเว็บส�
 // Script properties (Project Settings > Script properties):
 //   LINE_TOKEN = Channel access token ของ LINE OA (จำเป็นถ้าจะแจ้ง LINE)
 //   LINE_TO    = userId ผู้รับ (ไม่ใส่ = ส่งหาเพื่อน OA ทุกคน)
-//   ADMIN_PIN  = PIN ผู้ดูแล ใช้ยืนยันสิทธิ์ตอนดูคำขอของทุกคน (ตอนนี้ใช้ 0116)
+//   ADMIN_PIN  = PIN ผู้ดูแล ใช้ยืนยันสิทธิ์ตอนดูคำขอของทุกคน
 
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o))
