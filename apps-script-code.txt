@@ -427,7 +427,7 @@ function markRequest(d) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     // เรียวการ์ด = ชีตเดียว / ป้ายราคา = ทุกชีตตามขนาด (คำขอเดียวอาจกระจายหลายชีต)
     const shs = rc ? [ss.getSheetByName(RC_SHEET)] : signageSheets(ss);
-    let updated = 0, changed = 0, who = "", dept = "", tags = 0;
+    let updated = 0;
     shs.forEach(sh => {
       if (!sh || sh.getLastRow() < 2) return;
       const last = sh.getLastRow();
@@ -437,26 +437,13 @@ function markRequest(d) {
       const hit = [];
       ids.forEach((r, i) => {
         if (String(r[0]) === id) {
-          const cell = sh.getRange(start + i, rc ? 9 : 10);
-          if (String(cell.getValue()) !== status) changed++;
-          const info = sh.getRange(start + i, 1, 1, rc ? RC_NCOL : NCOL).getValues()[0];
-          who = info[3]; dept = info[4];
-          const slot = rc ? "" : String(info[12] || "");
-          if (!slot || slot.indexOf("1/") === 0) tags += Number(info[6]) || 0; // ป้ายรวมนับเฉพาะช่องแรก
-          cell.setValue(status); // สถานะ: เรียวการ์ดคอลัมน์ I / ป้ายราคาคอลัมน์ J
+          sh.getRange(start + i, rc ? 9 : 10).setValue(status); // สถานะ: เรียวการ์ดคอลัมน์ I / ป้ายราคาคอลัมน์ J
           hit.push(start + i);
         }
       });
       hit.forEach(rn => repaintRow(sh, rc, rn)); // พิมพ์แล้ว = เทาทั้งแถว (ยกเว้นช่องขนาด) / รอพิมพ์ = สีสลับตามป้าย
       updated += hit.length;
     });
-    // แจ้ง LINE ว่า "พิมพ์แล้ว" (เฉพาะตอนสถานะเปลี่ยนจริง) ใช้รหัสสั้นเดียวกับข้อความ "รอพิมพ์"
-    if (status === "พิมพ์แล้ว" && changed > 0) {
-      try {
-        lineSend("✅ พิมพ์แล้ว · #" + id.slice(-4).toUpperCase() + "\n" +
-          (rc ? "🧾 เรียวการ์ด" : "🏷️ ป้ายราคา") + " · " + dept + " · " + who + "\nรวม " + tags + " ป้าย");
-      } catch (le) { console.error("LINE พิมพ์แล้ว ผิดพลาด: " + le); }
-    }
     return {ok: true, updated: updated};
   } finally {
     lock.releaseLock();
@@ -618,6 +605,7 @@ function setupDailyCleanup() {
   ScriptApp.newTrigger("cleanupOld").timeBased().atHour(0).nearMinute(5).everyDays(1).inTimezone(TZ).create();
 }
 
+// แจ้ง LINE เฉพาะตอนมีคำขอใหม่เข้ามา (ไม่แจ้งตอนเปลี่ยนสถานะเป็น "พิมพ์แล้ว")
 function notifyLine(d, items) {
   const props = PropertiesService.getScriptProperties();
   const token = (props.getProperty("LINE_TOKEN") || "").trim();
@@ -628,12 +616,12 @@ function notifyLine(d, items) {
   const to = (props.getProperty("LINE_TO") || "").trim();
 
   const rc = isRc(d);
-  const short = String(d.id || "").slice(-4).toUpperCase(); // รหัสสั้น ใช้จับคู่กับข้อความ "พิมพ์แล้ว"
-  const sizes = Object.entries(d.bySize || {}).map(([k, v]) => k + "×" + v).join(" ");
+  const short = String(d.id || "").slice(-4).toUpperCase(); // รหัสสั้นของคำขอ
+  const sizes = Object.entries(d.bySize || {}).map(([k, v]) => k + " จำนวน " + v).join(", ");
   const cut = (t, n) => { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
   const MAXL = 8; // แสดงสูงสุด 8 รายการ ที่เหลือสรุปเป็น "+N รายการ"
   const lines = items.slice(0, MAXL).map(i =>
-    "• " + i.art + " " + cut(i.name, 22) + " " + (rc ? "×" + i.copies : i.size + "×" + i.copies));
+    "• " + i.art + " " + cut(i.name, 22) + " " + (rc ? "" : i.size + " ") + "จำนวน " + i.copies);
   const more = items.length > MAXL ? "\n+ อีก " + (items.length - MAXL) + " รายการ" : "";
   const text = ("🆕 รอพิมพ์ · #" + short + "\n" +
     (rc ? "🧾 เรียวการ์ด" : "🏷️ ป้ายราคา") + " · " + (d.dept || "-") + " · " + (d.user || "-") + "\n" +
