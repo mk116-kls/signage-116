@@ -1,5 +1,5 @@
 // ===== ตั้งค่า =====
-const SHEET_NAME = "คำขอป้ายราคา";    // ชื่อชีตแบบเดิม (ชีตรวม / คำนำหน้าชีตขนาด) ใช้หาชีตเก่ามาเปลี่ยนชื่อ
+const SHEET_NAME = "คำขอป้ายราคา";    // ชีตคำขอป้ายราคา (Signage) ของ "วันนี้"  (แยกจากชีตเรียวการ์ด)
 const HISTORY_NAME = "ประวัติป้ายราคา"; // ชีตที่ย้ายคำขอป้ายราคาของวันก่อนๆ ไปเก็บ (ทำโดย cleanupOld)
 const LEGACY_SHEET = "คำขอ", LEGACY_HISTORY = "ประวัติ"; // ชื่อเดิม: ถ้ายังมี จะถูกเปลี่ยนชื่ออัตโนมัติ (ข้อมูลไม่หาย)
 const TZ = "Asia/Bangkok";        // เขตเวลาที่ใช้ตัดวัน
@@ -13,25 +13,23 @@ const NOTIFY_EMAILS = "";         // เช่น "a@gmail.com,b@gmail.com" (เ
 const HEADER = ["เวลา", "รหัสคำขอ", "สาขา", "ผู้ขอ", "แผนก", "Art No", "จำนวน", "ขนาด", "ชื่อสินค้า", "สถานะ", "กระดาษ", "ป้ายที่", "ช่อง", "คู่กับ"];
 const NCOL = HEADER.length;
 // ===== ป้ายราคา: แยกคำขอเป็นคนละชีตตามขนาด/รูปแบบป้าย =====
-// ชื่อชีต = ชื่อขนาดอย่างเดียว เช่น "A3", "F8 (A4)" (สร้างเองตอนมีคำขอขนาดนั้นครั้งแรก)
-// ขนาดที่ไม่อยู่ใน SIZE_LABELS จะใช้ชื่อ "คำขอป้ายราคา <ขนาด>" กันไปชนกับชีตอื่น
+// ชื่อชีต = SHEET_NAME + " " + ขนาด เช่น "คำขอป้ายราคา A3", "คำขอป้ายราคา F8 (A4)" (สร้างเองตอนมีคำขอขนาดนั้นครั้งแรก)
 const SIZE_LABELS = ["A3", "A4", "A5", "A6", "2A3 (A3)", "F4 (A3)", "F5 (A3)", "F4 (A4)", "F5 (A4)", "F8 (A4)"];
 const safeName = s => String(s).replace(/[\[\]*?:\\\/']/g, "-"); // อักขระที่ชื่อชีตห้ามใช้
-const sizeSheetName = label => SIZE_LABELS.indexOf(label) >= 0 ? label : SHEET_NAME + " " + safeName(label);
+const sizeSheetName = label => SHEET_NAME + " " + safeName(label);
 // ชื่อชีตนี้เป็นชีตคำขอป้ายราคา (ชีตรวมเดิม หรือชีตแยกตามขนาด) หรือไม่
-const isSignageName = name => name === SHEET_NAME || name === LEGACY_SHEET || SIZE_LABELS.indexOf(name) >= 0 || String(name).indexOf(SHEET_NAME + " ") === 0;
+const isSignageName = name => name === SHEET_NAME || name === LEGACY_SHEET || String(name).indexOf(SHEET_NAME + " ") === 0;
 // ===== ป้ายเรียวการ์ด (Railcard): แยกชีตจากป้ายราคา ไม่มีคอลัมน์ขนาด =====
 // ลำดับคอลัมน์ (A-I): เวลา / รหัสคำขอ / สาขา / ผู้ขอ / แผนก / Art No / จำนวน / ชื่อสินค้า / สถานะ
-const RC_SHEET = "RC";             // ชีตคำขอเรียวการ์ดของ "วันนี้"
-const RC_HISTORY = "ประวัติ RC";   // ชีตเก็บคำขอเรียวการ์ดของวันก่อนๆ
-const OLD_RC_SHEET = "คำขอเรียวการ์ด", OLD_RC_HISTORY = "ประวัติเรียวการ์ด"; // ชื่อเดิม: เปลี่ยนชื่ออัตโนมัติ (ข้อมูลไม่หาย)
+const RC_SHEET = "คำขอเรียวการ์ด";       // ชีตคำขอเรียวการ์ดของ "วันนี้"
+const RC_HISTORY = "ประวัติเรียวการ์ด";  // ชีตเก็บคำขอเรียวการ์ดของวันก่อนๆ
 const RC_HEADER = ["เวลา", "รหัสคำขอ", "สาขา", "ผู้ขอ", "แผนก", "Art No", "จำนวน", "ชื่อสินค้า", "สถานะ"];
 const RC_NCOL = RC_HEADER.length;
 const isRc = d => !!d && d.type === "railcard"; // หน้าเว็บส่ง type = "railcard" มากับคำขอเรียวการ์ด (ไม่ส่ง = ป้ายราคา)
 // Script properties (Project Settings > Script properties):
 //   LINE_TOKEN = Channel access token ของ LINE OA (จำเป็นถ้าจะแจ้ง LINE)
 //   LINE_TO    = userId ผู้รับ (ไม่ใส่ = ส่งหาเพื่อน OA ทุกคน)
-//   ADMIN_PIN  = PIN ผู้ดูแล ใช้ยืนยันสิทธิ์ตอนดูคำขอของทุกคน
+//   ADMIN_PIN  = PIN ผู้ดูแล ใช้ยืนยันสิทธิ์ตอนดูคำขอของทุกคน (ตอนนี้ใช้ 0116)
 
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o))
@@ -45,7 +43,7 @@ function dayStr(t) {
 // ตัวรับคำสั่งจากหน้าเว็บ: action = "list" (ดูรายการคำขอวันนี้) / "mark" (ผู้ดูแลเปลี่ยนสถานะพิมพ์) / ไม่มี action = ส่งคำขอใหม่
 function doPost(e) {
   try {
-    ensureSheetNames(); // ชีตชื่อเดิมจะถูกเปลี่ยนเป็นชื่อใหม่เอง
+    ensureSheetNames(); // ชีตชื่อเดิม "คำขอ"/"ประวัติ" จะถูกเปลี่ยนเป็น "คำขอป้ายราคา"/"ประวัติป้ายราคา" เอง
     const d = JSON.parse(e.postData.contents);
     if (d.action === "list") return out(listRequests(d));
     if (d.action === "mark") return out(markRequest(d));
@@ -86,7 +84,7 @@ function doPost(e) {
       });
       const targets = order.map(label => getSizeSheet(ss, label));
       // กันส่งซ้ำด้วยรหัสคำขอเดียวกัน (ตรวจก่อนเขียนทุกชีต)
-      if (d.id && targets.some(sh => hasRequestId(sh, d.id))) return out({ok: true, dup: true});
+      if (d.id && targets.some(sh => hasRequestId(sh, d.id))) return out({ok: true, dup: true, no: getNo(d.id)});
       order.forEach((label, k) => appendSignageRows(targets[k], groups[label]));
     } finally {
       lock.releaseLock();
@@ -105,12 +103,13 @@ function doPost(e) {
 
     // LINE - ต้องอยู่ก่อน return เสมอ
     try {
+      assignNo(d.id, false);
       notifyLine(d, items);
     } catch (lineErr) {
       console.error("notifyLine ผิดพลาด: " + lineErr);
     }
 
-    return out({ok: true});
+    return out({ok: true, no: getNo(d.id)});
   } catch (err) {
     return out({ok: false, error: String(err)});
   }
@@ -209,11 +208,12 @@ function saveRailcard(d, items) {
     }
   }
   try {
+    assignNo(d.id, true);
     notifyLine(d, items);
   } catch (lineErr) {
     console.error("notifyLine ผิดพลาด: " + lineErr);
   }
-  return {ok: true};
+  return {ok: true, no: getNo(d.id)};
 }
 
 // ดึงรายการคำขอเรียวการ์ดของ "วันนี้" (ใช้ scope/สิทธิ์เดียวกับ listRequests)
@@ -264,28 +264,13 @@ const PRINTED_BG = "#e5e7eb"; // สีพื้นแถวที่พิม�
 const PRINTED_FG = "#6b7280"; // สีตัวอักษรแถวที่พิมพ์แล้ว (เทา)
 const isPrinted = r => String(r[9]) === "พิมพ์แล้ว"; // แถวป้ายราคา: สถานะอยู่คอลัมน์ J
 
-// เปลี่ยนชื่อชีตเดิมเป็นชื่อใหม่ (ถ้ายังไม่ได้เปลี่ยน) ข้อมูลในชีตอยู่ครบ
-//   "คำขอป้ายราคา A3" -> "A3" / "คำขอเรียวการ์ด" -> "RC" / "ประวัติเรียวการ์ด" -> "ประวัติ RC"
-// ถ้ามีชีตชื่อใหม่อยู่แล้วจะไม่เปลี่ยน (ไม่ทับข้อมูล)
+// เปลี่ยนชื่อชีตเดิม "คำขอ"/"ประวัติ" เป็นชื่อใหม่ (ถ้ายังไม่ได้เปลี่ยน) เพื่อแยกจากชีตเรียวการ์ดให้ชัด
 function ensureSheetNames() {
-  const pairs = [[LEGACY_SHEET, SHEET_NAME], [LEGACY_HISTORY, HISTORY_NAME],
-                 [OLD_RC_SHEET, RC_SHEET], [OLD_RC_HISTORY, RC_HISTORY]]
-    .concat(SIZE_LABELS.map(l => [SHEET_NAME + " " + safeName(l), sizeSheetName(l)]));
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const names = ss.getSheets().map(sh => sh.getName());
-  const todo = pairs.filter(p => names.indexOf(p[0]) >= 0 && names.indexOf(p[1]) < 0);
-  if (!todo.length) return;
-  const lock = LockService.getScriptLock(); // กันสองคำขอเปลี่ยนชื่อพร้อมกัน
-  lock.waitLock(10000);
-  try {
-    todo.forEach(p => {
-      const oldSheet = ss.getSheetByName(p[0]);
-      if (oldSheet && !ss.getSheetByName(p[1])) oldSheet.setName(p[1]);
-    });
-    SpreadsheetApp.flush();
-  } finally {
-    lock.releaseLock();
-  }
+  [[LEGACY_SHEET, SHEET_NAME], [LEGACY_HISTORY, HISTORY_NAME]].forEach(pair => {
+    const oldSheet = ss.getSheetByName(pair[0]);
+    if (oldSheet && !ss.getSheetByName(pair[1])) oldSheet.setName(pair[1]);
+  });
 }
 
 // ลงสีช่อง "ขนาด" (คอลัมน์ H) ตามรูปแบบป้าย และช่อง "กระดาษ" (คอลัมน์ K) ตามกระดาษ A3-A6
@@ -356,7 +341,7 @@ function onEdit(e) {
     const sh = e.range.getSheet();
     const name = sh.getName();
     const rc = name === RC_SHEET;
-    if (!rc && !isSignageName(name)) return;
+    if (!rc && name !== SHEET_NAME && name !== LEGACY_SHEET) return;
     const statusCol = rc ? 9 : 10;
     const rg = e.range;
     if (rg.getColumn() > statusCol || rg.getLastColumn() < statusCol) return; // ไม่ได้แก้คอลัมน์สถานะ
@@ -444,7 +429,7 @@ function markRequest(d) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     // เรียวการ์ด = ชีตเดียว / ป้ายราคา = ทุกชีตตามขนาด (คำขอเดียวอาจกระจายหลายชีต)
     const shs = rc ? [ss.getSheetByName(RC_SHEET)] : signageSheets(ss);
-    let updated = 0;
+    let updated = 0, changed = 0, who = "", dept = "", tags = 0;
     shs.forEach(sh => {
       if (!sh || sh.getLastRow() < 2) return;
       const last = sh.getLastRow();
@@ -454,13 +439,20 @@ function markRequest(d) {
       const hit = [];
       ids.forEach((r, i) => {
         if (String(r[0]) === id) {
-          sh.getRange(start + i, rc ? 9 : 10).setValue(status); // สถานะ: เรียวการ์ดคอลัมน์ I / ป้ายราคาคอลัมน์ J
+          const cell = sh.getRange(start + i, rc ? 9 : 10);
+          if (String(cell.getValue()) !== status) changed++;
+          const info = sh.getRange(start + i, 1, 1, rc ? RC_NCOL : NCOL).getValues()[0];
+          who = info[3]; dept = info[4];
+          const slot = rc ? "" : String(info[12] || "");
+          if (!slot || slot.indexOf("1/") === 0) tags += Number(info[6]) || 0; // ป้ายรวมนับเฉพาะช่องแรก
+          cell.setValue(status); // สถานะ: เรียวการ์ดคอลัมน์ I / ป้ายราคาคอลัมน์ J
           hit.push(start + i);
         }
       });
       hit.forEach(rn => repaintRow(sh, rc, rn)); // พิมพ์แล้ว = เทาทั้งแถว (ยกเว้นช่องขนาด) / รอพิมพ์ = สีสลับตามป้าย
       updated += hit.length;
     });
+    // ไม่แจ้ง LINE ตอนพิมพ์แล้ว (แจ้งเฉพาะตอนมีคำขอใหม่) ผู้ขอเห็นสถานะในหน้าเว็บแทน
     return {ok: true, updated: updated};
   } finally {
     lock.releaseLock();
@@ -516,6 +508,7 @@ function fixHeaders() {
 // (ตั้งให้ทำงานอัตโนมัติทุกคืนด้วย setupDailyCleanup)
 function cleanupOld() {
   ensureSheetNames();
+  cleanupNumbers();
   cleanupSignage();
   cleanupRailcard();
 }
@@ -563,7 +556,7 @@ function cleanupRailcard() {
   }
 }
 
-// ย้ายคำขอป้ายราคาของวันก่อนๆ ทุกขนาด ไปชีต "ประวัติป้ายราคา" ชีตเดียว
+// ย้ายคำขอป้ายราคาของวันก่อนๆ ไปชีต "ประวัติ"
 function cleanupSignage() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -622,7 +615,46 @@ function setupDailyCleanup() {
   ScriptApp.newTrigger("cleanupOld").timeBased().atHour(0).nearMinute(5).everyDays(1).inTimezone(TZ).create();
 }
 
-// แจ้ง LINE เฉพาะตอนมีคำขอใหม่เข้ามา (ไม่แจ้งตอนเปลี่ยนสถานะเป็น "พิมพ์แล้ว")
+// เลขคำขอรายวัน รูปแบบ ddMMyyyy-SN-001 (ป้ายราคา) / ddMMyyyy-RC-001 (เรียวการ์ด) นับแยกประเภท รีเซ็ตทุกวัน
+// เก็บคู่รหัสคำขอ -> เลขที่ ไว้ใน Script properties เพื่อให้ข้อความ "พิมพ์แล้ว" ใช้เลขเดียวกัน
+function assignNo(id, rc) {
+  id = String(id || "");
+  const code = rc ? "RC" : "SN"; // RC = เรียวการ์ด, SN = ป้ายราคา (Signage) นับลำดับแยกกัน
+  if (!id) return "";
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const old = props.getProperty("NO_" + id);
+    if (old) return old;
+    const day = Utilities.formatDate(new Date(), TZ, "ddMMyyyy");
+    const n = (Number(props.getProperty("CNT_" + day + "_" + code)) || 0) + 1;
+    props.setProperty("CNT_" + day + "_" + code, String(n));
+    const no = day + "-" + code + "-" + ("00" + n).slice(-3);
+    props.setProperty("NO_" + id, no);
+    return no;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// อ่านเลขคำขอ (ถ้าไม่มี เช่น คำขอเก่าก่อนมีระบบนี้ ใช้รหัสสั้น 4 ตัวท้ายแทน)
+function getNo(id) {
+  id = String(id || "");
+  return PropertiesService.getScriptProperties().getProperty("NO_" + id) || id.slice(-4).toUpperCase();
+}
+
+// ลบเลขคำขอของวันก่อนๆ ออกจาก Script properties ไม่ให้สะสมจนเต็ม
+function cleanupNumbers() {
+  const props = PropertiesService.getScriptProperties();
+  const day = Utilities.formatDate(new Date(), TZ, "ddMMyyyy");
+  const all = props.getProperties();
+  Object.keys(all).forEach(k => {
+    if (k.indexOf("CNT_") === 0 && k.slice(4, 12) !== day) props.deleteProperty(k);
+    if (k.indexOf("NO_") === 0 && String(all[k]).slice(0, 8) !== day) props.deleteProperty(k);
+  });
+}
+
 function notifyLine(d, items) {
   const props = PropertiesService.getScriptProperties();
   const token = (props.getProperty("LINE_TOKEN") || "").trim();
@@ -633,18 +665,22 @@ function notifyLine(d, items) {
   const to = (props.getProperty("LINE_TO") || "").trim();
 
   const rc = isRc(d);
-  const short = String(d.id || "").slice(-4).toUpperCase(); // รหัสสั้นของคำขอ
-  const sizes = Object.entries(d.bySize || {}).map(([k, v]) => k + " จำนวน " + v).join(", ");
+  const short = getNo(d.id); // เลขคำขอรายวัน ใช้จับคู่กับข้อความ "พิมพ์แล้ว"
+  const sizes = Object.entries(d.bySize || {}).map(([k, v]) => k + "×" + v).join(" ");
   const cut = (t, n) => { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
-  const MAXL = 8; // แสดงสูงสุด 8 รายการ ที่เหลือสรุปเป็น "+N รายการ"
+  const MAXL = 20; // แสดงสูงสุด 20 รายการ ที่เหลือสรุปเป็น "+N รายการ"
   const lines = items.slice(0, MAXL).map(i =>
-    "• " + i.art + " " + cut(i.name, 22) + " " + (rc ? "" : i.size + " ") + "จำนวน " + i.copies);
+    "• " + i.art + " " + cut(i.name, 22) + " " + (rc ? "×" + i.copies : i.size + "×" + i.copies));
   const more = items.length > MAXL ? "\n+ อีก " + (items.length - MAXL) + " รายการ" : "";
-  const text = ("🆕 รอพิมพ์ · #" + short + "\n" +
-    (rc ? "🧾 เรียวการ์ด" : "🏷️ ป้ายราคา") + " · " + (d.dept || "-") + " · " + (d.user || "-") + "\n" +
-    "รวม " + (d.total || 0) + " ป้าย" + (rc ? "" : " (" + sizes + ")") + "\n" +
-    lines.join("\n") + more).slice(0, 4500);
-  lineSend(text);
+  // รูปแบบ: แถบสี 2 ช่อง + 🆕 + ประเภท + #เลขที่ → ผู้ขอ · แผนก → รายการ
+  // ป้ายราคา = 🟪 + 📋 / เรียวการ์ด = 🟩 + 🎫
+  const text = (rc
+    ? "🟩🟩 🆕🎫 เรียวการ์ด #" + short + "\n"
+    : "🟪🟪 🆕📋 ป้ายราคา #" + short + "\n") +
+    "👤 ผู้ขอ: " + (d.user || "-") + "  🏬 แผนก: " + (d.dept || "-") + "\n" +
+    "━━━━━━━━━━\n" +
+    lines.join("\n") + more;
+  lineSend(text.slice(0, 4500));
 }
 
 // ส่งข้อความเข้า LINE OA (push ถ้าตั้ง LINE_TO / ไม่ตั้ง = broadcast หาเพื่อน OA ทุกคน)

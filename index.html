@@ -916,7 +916,7 @@ async function notifyAdmin(sel){
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||"error");
   rows=[];drawRows();beep(true);
-  $("rqmsg").textContent="ส่งคำขอให้ OOS แล้ว ✓ (รหัสคำขอ "+payload.id+")";
+  $("rqmsg").textContent="ส่งคำขอให้ OOS แล้ว ✓ (เลขที่คำขอ #"+(j.no||payload.id)+")";
   loadRequests(true);
  }catch(e){$("rqmsg").textContent="ส่งคำขอไม่สำเร็จหรือยืนยันผลไม่ได้ · ตรวจในรายการคำขอวันนี้ก่อนส่งซ้ำ";beep(false)}
  $("send").disabled=false;
