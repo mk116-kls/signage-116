@@ -783,6 +783,15 @@ $("kb").onclick=()=>{if(scanFound)scan();else $("scan").focus()};
 
 /* เสียง/สั่นแจ้งผลการสแกน */
 let actx=null;
+/* เบราว์เซอร์บล็อกเสียงจนกว่าผู้ใช้จะแตะ/กดหน้าจอ: ปลดล็อกด้วยการสัมผัสครั้งแรก (เล่นเสียงเงียบ) แล้วเสียงเตือนจะดังได้ */
+function unlockAudio(){
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state!=="running")actx.resume();
+  const o=actx.createOscillator(),g=actx.createGain();g.gain.value=0.0001;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.05);
+ }catch(e){}
+}
+["pointerdown","touchend","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
 function beep(ok){
  try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
@@ -1001,6 +1010,7 @@ $("rqlist").addEventListener("click",e=>{
 let prevDone=null; /* รหัสคำขอ -> จำนวนรายการที่พิมพ์แล้วครั้งก่อน (null = ยังไม่ได้ตั้งจุดเทียบ) */
 const baseTitle=document.title;
 const clearTitle=()=>{document.title=baseTitle};
+function audioReady(){return !!actx&&actx.state==="running"}
 function chime(){ /* เสียงติ๊ง 3 โน้ตขึ้น + สั่น ต่างจากเสียงผิดพลาด */
  try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
@@ -1049,6 +1059,7 @@ async function pollNew(m){
    toast((rc?"คำขอเรียวการ์ดใหม่":"คำขอป้ายราคาใหม่"),(q.user||"-")+" · "+(q.dept||"-")+" · "+q.items.length+" รายการ",rc?"🎫":"📋");
   });
   chime();
+  if(!audioReady())toast("เสียงเตือนยังไม่เปิด","แตะหน้าจอสักครั้งเพื่อเปิดเสียง (เบราว์เซอร์บล็อกเสียงอัตโนมัติ)","🔇");
   if(document.hidden)document.title="🆕 คำขอใหม่ · "+baseTitle;
   if(mode===m)loadRequests(true);
  }catch(e){}
