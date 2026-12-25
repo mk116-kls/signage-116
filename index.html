@@ -1010,9 +1010,9 @@ function chime(){ /* เสียงติ๊ง 3 โน้ตขึ้น + �
  }catch(e){}
  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
 }
-function toast(title,msg){
+function toast(title,msg,icon){
  const el=document.createElement("div");el.className="toast";
- el.innerHTML=`<span style="font-size:1.4rem">✅</span><span style="flex:1;min-width:0"><b>${esc(title)}</b><small style="color:var(--muted)">${esc(msg)}</small></span><span style="color:var(--muted)">✕</span>`;
+ el.innerHTML=`<span style="font-size:1.4rem">${icon||"✅"}</span><span style="flex:1;min-width:0"><b>${esc(title)}</b><small style="color:var(--muted)">${esc(msg)}</small></span><span style="color:var(--muted)">✕</span>`;
  el.onclick=()=>{el.remove();clearTitle()};
  $("toasts").appendChild(el);setTimeout(()=>el.remove(),30000);
 }
@@ -1031,6 +1031,29 @@ function checkPrinted(list){
  }
  prevDone=cur;
 }
+/* ผู้ดูแล: ตรวจคำขอใหม่ทุก 30 วินาที (ทั้งป้ายราคาและเรียวการ์ด แม้อยู่หน้าหลัก/แท็บเบื้องหลัง)
+   พบคำขอใหม่ = ข้อความเด้ง + เสียงติ๊ง + ชื่อแท็บเปลี่ยน (ใช้ระหว่าง LINE ใช้ไม่ได้ หรือเป็นตัวช่วยเสริม) */
+const seenReq={};
+async function pollNew(m){
+ try{
+  const r=await fetch(NOTIFY_URL,{method:"POST",body:JSON.stringify({type:m,action:"list",scope:"all",user:who.name,dept:who.dept,pin:adminPin})});
+  const j=await r.json();
+  if(!j.ok)return;
+  const list=j.requests||[],first=!seenReq[m];
+  seenReq[m]=seenReq[m]||new Set();
+  const fresh=list.filter(q=>!seenReq[m].has(q.id));
+  list.forEach(q=>seenReq[m].add(q.id));
+  if(first||!fresh.length)return; /* รอบแรกแค่จดไว้ ไม่เด้งของเก่า */
+  fresh.forEach(q=>{
+   const rc=m==="railcard";
+   toast((rc?"คำขอเรียวการ์ดใหม่":"คำขอป้ายราคาใหม่"),(q.user||"-")+" · "+(q.dept||"-")+" · "+q.items.length+" รายการ",rc?"🎫":"📋");
+  });
+  chime();
+  if(document.hidden)document.title="🆕 คำขอใหม่ · "+baseTitle;
+  if(mode===m)loadRequests(true);
+ }catch(e){}
+}
+setInterval(()=>{if(NOTIFY_URL&&signedIn&&who.admin&&adminPin){pollNew("signage");pollNew("railcard")}},30000);
 window.addEventListener("focus",clearTitle);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)clearTitle()});
 $("rqr").onclick=()=>loadRequests();
