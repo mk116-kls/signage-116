@@ -1034,13 +1034,13 @@ $("rqlist").addEventListener("click",e=>{
 let prevDone=null; /* รหัสคำขอ -> จำนวนรายการที่พิมพ์แล้วครั้งก่อน (null = ยังไม่ได้ตั้งจุดเทียบ) */
 const baseTitle=document.title;
 const clearTitle=()=>{document.title=baseTitle};
-/* เสียงเตือนคำขอใหม่ (ผู้ดูแล): ดิ๊ง-ด่อง 4 รอบ ยาวราว 4 วินาที ให้ได้ยินแม้อยู่ห่างเครื่อง */
+/* เสียงเตือนคำขอใหม่ (ผู้ดูแล): ดิ๊ง-ด่อง 2 รอบ ยาวราว 2 วินาที ให้ได้ยินแม้อยู่ห่างเครื่อง */
 function alertNew(){
  try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==="suspended")actx.resume();
   const t0=actx.currentTime+.05;
-  for(let k=0;k<4;k++){
+  for(let k=0;k<2;k++){
    [[988,0],[740,.38]].forEach(([f,st])=>{
     const t=t0+k*1.0+st,o=actx.createOscillator(),g=actx.createGain();
     o.type="triangle";o.frequency.value=f;
@@ -1049,7 +1049,7 @@ function alertNew(){
    });
   }
  }catch(e){}
- try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300,150,300])}catch(e){}
+ try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
 }
 function audioReady(){return !!actx&&actx.state==="running"}
 function chime(){ /* เสียงติ๊ง 3 โน้ตขึ้น + สั่น ต่างจากเสียงผิดพลาด */
