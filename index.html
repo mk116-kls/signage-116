@@ -283,7 +283,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <!-- แถบหัวเว็บสีม่วง: ชื่อระบบ สาขา และป้ายแสดงผู้ใช้งานปัจจุบัน (กดเพื่อเปลี่ยนผู้ใช้) -->
 <header class="top"><div class="in2">
   <div class="brand"><div class="logo">🏷️</div><div><b id="brandT">ขอป้าย</b><small>📍 สาขากาฬสินธุ์<span id="modeTag"></span></small></div></div>
-  <div class="hdrR"><button class="me" id="homeBtn" type="button" hidden title="กลับหน้าเลือกประเภทป้าย">⌂<span class="hl"> หน้าหลัก</span></button><button class="me" id="me" type="button" title="เปลี่ยนผู้ใช้งาน">👤 เลือกผู้ใช้งาน</button></div>
+  <div class="hdrR"><button class="me" id="homeBtn" type="button" hidden title="กลับหน้าเลือกประเภทป้าย">⌂<span class="hl"> หน้าหลัก</span></button><button class="me" id="logoutBtn" type="button" hidden title="ออกจากระบบ">⎋<span class="hl"> ออกจากระบบ</span></button><button class="me" id="me" type="button" title="เปลี่ยนผู้ใช้งาน">👤 เลือกผู้ใช้งาน</button></div>
 </div></header>
 <!-- หน้าเลือกประเภทป้าย: ขึ้นหลังกรอกชื่อ/เลือกแผนก — ป้ายราคา (Signage) หรือ ป้ายเรียวการ์ด (Railcard) แยกรายการและคำขอกัน -->
 <div class="wrap" id="home" hidden>
@@ -1168,14 +1168,16 @@ async function saveWho(){
   let h="";try{h=await sha("ptr-admin:"+u+":"+pin)}catch(e){}
   if(h!==ADMIN_HASH){$("werr").textContent="User หรือ PIN ไม่ถูกต้อง เข้าสู่ระบบผู้ดูแลไม่ได้";return}
   adminPin=pin;who={name:"Admin",dept:"ADMIN",admin:true};
+  try{sessionStorage.setItem("ptr_apin",pin)}catch(e){} /* เก็บไว้เฉพาะแท็บนี้ ให้รีเฟรชแล้วไม่หลุด ปิดแท็บ/เบราว์เซอร์แล้วหายเอง */
  }else{
   const name=$("wname").value.trim();
   if(!name){$("werr").textContent="กรุณาใส่ชื่อ";return}
   if(!pick){$("werr").textContent="กรุณาเลือกแผนก";return}
   adminPin="";who={name,dept:pick,admin:false};
+  try{sessionStorage.removeItem("ptr_apin")}catch(e){}
   try{localStorage.setItem("ptr_who",JSON.stringify({name,dept:pick}))}catch(e){}
  }
- signedIn=true;prevDone=null;renderMe();applyRole();reqData=[];openReq.clear();$("who").style.display="none";
+ signedIn=true;prevDone=null;renderMe();applyRole();reqData=[];openReq.clear();$("who").style.display="none";$("logoutBtn").hidden=false;
  if(mode){drawRequests();loadRequests();$("scan").focus()}else showHome();
 }
 ["auser","apin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveWho()}}));
@@ -1227,7 +1229,31 @@ document.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>setMode(b.datase
 $("homeBtn").onclick=showHome;
 
 /* ===== เริ่มต้นการทำงาน: แสดงชื่อผู้ใช้ -> วาดรายการ -> โหลดข้อมูลสินค้าในเครื่อง -> ตรวจ items.json ใหม่จาก GitHub -> เปิดหน้าต่างเลือกผู้ใช้ ===== */
-renderMe();applyRole();drawBulk();drawRows();loadDB().then(syncRemote);openWho();
+renderMe();applyRole();drawBulk();drawRows();loadDB().then(syncRemote);
+/* คืนสถานะล็อกอินหลังรีเฟรช: ผู้ดูแล = PIN ใน sessionStorage (ตรวจแฮชซ้ำ) / ผู้ใช้ทั่วไป = ชื่อ+แผนกใน localStorage */
+async function restoreLogin(){
+ try{
+  const pin=sessionStorage.getItem("ptr_apin");
+  if(pin&&(await sha("ptr-admin:admin:"+pin))===ADMIN_HASH){adminPin=pin;who={name:"Admin",dept:"ADMIN",admin:true};return true}
+ }catch(e){}
+ return !!(who.name&&who.dept&&!who.admin);
+}
+restoreLogin().then(ok=>{
+ if(!ok){openWho();return}
+ signedIn=true;renderMe();applyRole();$("who").style.display="none";$("logoutBtn").hidden=false;showHome();
+});
+/* ปุ่มออกจากระบบ: ล้างผู้ใช้ที่จำไว้ + PIN ผู้ดูแล + รายการที่ยังไม่ส่ง แล้วกลับไปหน้าเลือกผู้ใช้งาน */
+$("logoutBtn").onclick=()=>{
+ const pend=rows.length+store.railcard.length+(mode==="railcard"?0:0);
+ askConfirm("ออกจากระบบ?",pend?"รายการรอพิมพ์ที่ยังไม่ได้ส่งจะถูกล้างด้วย":"ต้องการออกจากระบบใช่หรือไม่","ออกจากระบบ",true,()=>{
+  try{localStorage.removeItem("ptr_who");sessionStorage.removeItem("ptr_apin")}catch(e){}
+  if(mode)store[mode]=rows;
+  store.signage.length=0;store.railcard.length=0;rows=store.signage;
+  adminPin="";signedIn=false;who={name:"",dept:""};reqData=[];openReq.clear();prevDone=null;
+  Object.keys(seenReq).forEach(k=>delete seenReq[k]);newFlag.signage=newFlag.railcard=false;updBadges();
+  $("logoutBtn").hidden=true;renderMe();applyRole();showHome();drawRows();openWho();
+ });
+};
 </script>
 </body>
 </html>
