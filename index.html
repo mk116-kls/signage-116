@@ -156,6 +156,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .st{font-size:.72rem;border-radius:20px;padding:1px 8px;background:var(--soft);color:var(--accent);white-space:nowrap}
 .st.done{background:var(--okbg);color:var(--ok)}
 #rqall[hidden]{display:none!important}
+.newb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e11d48;color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.06em;vertical-align:middle;animation:nblink 1s steps(2,start) infinite}
+.newb[hidden]{display:none!important}
+@keyframes nblink{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.newb{animation:none}}
+.hbtn,[data-am]{position:relative}
 .qmark{flex:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;min-height:40px}
 .qmark.undo{background:transparent;color:var(--muted);border-color:var(--line,#ccc)}
 .qmark:disabled{opacity:.5}
@@ -1100,6 +1105,7 @@ async function pollNew(m){
    toast((rc?"คำขอเรียวการ์ดใหม่":"คำขอป้ายราคาใหม่"),(q.user||"-")+" · "+(q.dept||"-")+" · "+q.items.length+" รายการ",rc?"🎫":"📋");
   });
   alertNew();
+  if(!(mode===m&&admView)){newFlag[m]=true;updBadges()}
   if(!audioReady())toast("เสียงเตือนยังไม่เปิด","แตะหน้าจอสักครั้งเพื่อเปิดเสียง (เบราว์เซอร์บล็อกเสียงอัตโนมัติ)","🔇");
   if(document.hidden)document.title="🆕 คำขอใหม่ · "+baseTitle;
   if(mode===m)loadRequests(true);
@@ -1189,13 +1195,23 @@ function showHome(){ /* ไปหน้าเลือกประเภท */
  $("brandT").textContent="ขอป้าย";$("modeTag").textContent="";
  $("homeWho").textContent="ผู้ใช้งาน: "+(who.admin?"ผู้ดูแลระบบ":who.name+" · "+who.dept);
 }
+const newFlag={signage:false,railcard:false};
+/* ป้าย NEW กระพริบที่ปุ่มประเภท (หน้าหลักและแท็บของผู้ดูแล) เมื่อมีคำขอใหม่ของประเภทนั้นที่ยังไม่ได้เปิดดู */
+function updBadges(){
+ document.querySelectorAll("[data-am],.hbtn[data-mode]").forEach(b=>{
+  const m=b.dataset.am||b.dataset.mode;
+  let nb=b.querySelector(".newb");
+  if(!nb){nb=document.createElement("span");nb.className="newb";nb.textContent="NEW";nb.hidden=true;b.appendChild(nb)}
+  nb.hidden=!newFlag[m];
+ });
+}
 let admView=false; /* true = หน้า "คำขอทั้งหมด" ของผู้ดูแล: เห็นเฉพาะนำเข้าฐานข้อมูล + รายการคำขอ */
 function setMode(m,adm){ /* เข้าหน้าป้ายราคา หรือ เรียวการ์ด (adm = หน้าคำขอทั้งหมดของผู้ดูแล) */
  if(mode)store[mode]=rows;
  admView=!!(adm&&who.admin);
  $("app").classList.toggle("adm",admView);$("admtabs").hidden=!admView;
  document.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("on",b.dataset.am===m));
- mode=m;rows=store[m];
+ mode=m;rows=store[m];newFlag[m]=false;updBadges();
  $("home").hidden=true;$("app").hidden=false;$("homeBtn").hidden=false;
  $("app").classList.toggle("rc",m==="railcard");
  $("fkeyHint").hidden=m==="railcard";
