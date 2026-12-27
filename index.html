@@ -794,6 +794,7 @@ $("kb").onclick=()=>{if(scanFound)scan();else $("scan").focus()};
 let actx=null;
 /* เบราว์เซอร์บล็อกเสียงจนกว่าผู้ใช้จะแตะ/กดหน้าจอ: ปลดล็อกด้วยการสัมผัสครั้งแรก (เล่นเสียงเงียบ) แล้วเสียงเตือนจะดังได้ */
 function unlockAudio(){
+ try{if("speechSynthesis" in window&&!unlockAudio.sp){unlockAudio.sp=1;const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}
  try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state!=="running")actx.resume();
@@ -1040,12 +1041,37 @@ let prevDone=null; /* รหัสคำขอ -> จำนวนรายกา
 const baseTitle=document.title;
 const clearTitle=()=>{document.title=baseTitle};
 /* เสียงเตือนคำขอใหม่ (ผู้ดูแล): ดิ๊ง-ด่อง 2 รอบ ยาวราว 2 วินาที ให้ได้ยินแม้อยู่ห่างเครื่อง */
-function alertNew(){
+/* เสียงพูดภาษาไทย (ผู้ดูแล): ดิ๊ง-ด่อง 1 รอบ แล้วพูดประโยคแจ้งเตือน 2 ครั้ง ใช้เสียงไทยที่มีในเครื่อง/เบราว์เซอร์
+   ถ้าเครื่องไม่มีเสียงพูด จะใช้เสียงดิ๊ง-ด่อง 2 รอบแทนเหมือนเดิม */
+function speakTH(text,times){
+ try{
+  if(!("speechSynthesis" in window))return false;
+  const ss=window.speechSynthesis;ss.cancel();
+  const th=(ss.getVoices()||[]).find(v=>/^th/i.test(v.lang));
+  for(let k=0;k<times;k++){
+   const u=new SpeechSynthesisUtterance(text);
+   u.lang="th-TH";if(th)u.voice=th;u.rate=.95;u.volume=1;
+   ss.speak(u);
+  }
+  return true;
+ }catch(e){return false}
+}
+function alertNew(m,fresh){
+ const rc=m==="railcard",nm=rc?"ป้ายเรียวการ์ด":"ป้ายราคา";
+ const msg=fresh&&fresh.length===1?"มีคำขอ"+nm+"ใหม่ จากแผนก "+(fresh[0].dept||""):"มีคำขอ"+nm+"ใหม่ "+(fresh?fresh.length:1)+" คำขอ";
+ let spoke=false;
+ try{
+  alertDing(1);spoke=speakTH(msg,2);
+ }catch(e){}
+ if(!spoke)alertDing(2);
+ try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
+}
+function alertDing(rounds){
  try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==="suspended")actx.resume();
   const t0=actx.currentTime+.05;
-  for(let k=0;k<2;k++){
+  for(let k=0;k<rounds;k++){
    [[988,0],[740,.38]].forEach(([f,st])=>{
     const t=t0+k*1.0+st,o=actx.createOscillator(),g=actx.createGain();
     o.type="triangle";o.frequency.value=f;
@@ -1106,7 +1132,7 @@ async function pollNew(m){
    toast(ttl,bd,rc?"🎫":"📋");
    osNotify((rc?"🎫 ":"📋 ")+ttl,bd,"req-"+q.id);
   });
-  alertNew();
+  alertNew(m,fresh);
   if(!(mode===m&&admView)){newFlag[m]=true;updBadges()}
   if(!audioReady())toast("เสียงเตือนยังไม่เปิด","แตะหน้าจอสักครั้งเพื่อเปิดเสียง (เบราว์เซอร์บล็อกเสียงอัตโนมัติ)","🔇");
   if(document.hidden)document.title="🆕 คำขอใหม่ · "+baseTitle;
