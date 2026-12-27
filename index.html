@@ -283,7 +283,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 <!-- แถบหัวเว็บสีม่วง: ชื่อระบบ สาขา และป้ายแสดงผู้ใช้งานปัจจุบัน (กดเพื่อเปลี่ยนผู้ใช้) -->
 <header class="top"><div class="in2">
   <div class="brand"><div class="logo">🏷️</div><div><b id="brandT">ขอป้าย</b><small>📍 สาขากาฬสินธุ์<span id="modeTag"></span></small></div></div>
-  <div class="hdrR"><button class="me" id="homeBtn" type="button" hidden title="กลับหน้าเลือกประเภทป้าย">⌂<span class="hl"> หน้าหลัก</span></button><button class="me" id="logoutBtn" type="button" hidden title="ออกจากระบบ">⎋<span class="hl"> ออกจากระบบ</span></button><button class="me" id="me" type="button" title="เปลี่ยนผู้ใช้งาน">👤 เลือกผู้ใช้งาน</button></div>
+  <div class="hdrR"><button class="me" id="homeBtn" type="button" hidden title="กลับหน้าเลือกประเภทป้าย">⌂<span class="hl"> หน้าหลัก</span></button><button class="me" id="notifBtn" type="button" hidden title="เปิดการแจ้งเตือนของเบราว์เซอร์เมื่อมีคำขอใหม่">🔔<span class="hl"> เปิดแจ้งเตือน</span></button><button class="me" id="logoutBtn" type="button" hidden title="ออกจากระบบ">⎋<span class="hl"> ออกจากระบบ</span></button><button class="me" id="me" type="button" title="เปลี่ยนผู้ใช้งาน">👤 เลือกผู้ใช้งาน</button></div>
 </div></header>
 <!-- หน้าเลือกประเภทป้าย: ขึ้นหลังกรอกชื่อ/เลือกแผนก — ป้ายราคา (Signage) หรือ ป้ายเรียวการ์ด (Railcard) แยกรายการและคำขอกัน -->
 <div class="wrap" id="home" hidden>
@@ -1102,7 +1102,9 @@ async function pollNew(m){
   if(first||!fresh.length)return; /* รอบแรกแค่จดไว้ ไม่เด้งของเก่า */
   fresh.forEach(q=>{
    const rc=m==="railcard";
-   toast((rc?"คำขอเรียวการ์ดใหม่":"คำขอป้ายราคาใหม่"),(q.user||"-")+" · "+(q.dept||"-")+" · "+q.items.length+" รายการ",rc?"🎫":"📋");
+   const ttl=rc?"คำขอเรียวการ์ดใหม่":"คำขอป้ายราคาใหม่",bd=(q.user||"-")+" · "+(q.dept||"-")+" · "+q.items.length+" รายการ";
+   toast(ttl,bd,rc?"🎫":"📋");
+   osNotify((rc?"🎫 ":"📋 ")+ttl,bd,"req-"+q.id);
   });
   alertNew();
   if(!(mode===m&&admView)){newFlag[m]=true;updBadges()}
@@ -1160,7 +1162,7 @@ function openWho(){pick=who.dept==="ADMIN"?"":who.dept;$("wname").value=who.name
 /* ผู้ดูแลระบบ: PIN เก็บเป็นค่าแฮช SHA-256 (เปลี่ยน PIN แล้วคำนวณแฮชใหม่ของ "ptr-admin:"+PIN) */
 const ADMIN_HASH="b1c53259e70b3d0b724772730d5167a5f47a7c2023272c05808ee44a6ea12db6";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function applyRole(){$("impbox").hidden=!who.admin;$("allBtn").hidden=!who.admin;dbStatus()}
+function applyRole(){$("impbox").hidden=!who.admin;$("allBtn").hidden=!who.admin;dbStatus();updNotifBtn()}
 $("alink").onclick=()=>{const on=$("apanel").style.display==="none";$("apanel").style.display=on?"block":"none";$("wuser").style.display=on?"none":"block";$("alink").textContent=on?"← กลับไปเข้าใช้งานทั่วไป":"🔑 ผู้ดูแลระบบ? เข้าสู่ระบบ";$("werr").textContent="";$(on?"auser":"wname").focus()};
 async function saveWho(){
  if($("apanel").style.display!=="none"){
@@ -1198,6 +1200,25 @@ function showHome(){ /* ไปหน้าเลือกประเภท */
  $("homeWho").textContent="ผู้ใช้งาน: "+(who.admin?"ผู้ดูแลระบบ":who.name+" · "+who.dept);
 }
 const newFlag={signage:false,railcard:false};
+/* แจ้งเตือนของเบราว์เซอร์ (ผู้ดูแล): ข้อความเด้งที่มุมจอแม้เปิดหน้าเว็บไว้คนละแท็บ/ย่อหน้าต่าง (ต้องเปิดแท็บค้างไว้) */
+const canNotify=()=>("Notification" in window);
+function updNotifBtn(){const b=$("notifBtn");if(b)b.hidden=!(who.admin&&canNotify()&&Notification.permission==="default")}
+$("notifBtn").onclick=async()=>{
+ try{
+  const r=await Notification.requestPermission();
+  updNotifBtn();
+  if(r==="granted"){toast("เปิดแจ้งเตือนแล้ว","จะมีข้อความเด้งเมื่อมีคำขอใหม่ แม้ไม่ได้เปิดหน้านี้อยู่","🔔");try{new Notification("เปิดแจ้งเตือนแล้ว",{body:"ทดสอบการแจ้งเตือนคำขอใหม่"})}catch(e){}}
+  else toast("ยังไม่ได้เปิดแจ้งเตือน","เบราว์เซอร์ไม่อนุญาต ไปเปิดที่การตั้งค่าไซต์ของเบราว์เซอร์","🔕");
+ }catch(e){}
+};
+function osNotify(title,body,tag){
+ try{
+  if(!canNotify()||Notification.permission!=="granted")return;
+  if(document.hasFocus()&&!document.hidden)return; /* กำลังดูหน้านี้อยู่ ใช้ข้อความในหน้าเว็บพอ */
+  const n=new Notification(title,{body,tag,renotify:true,requireInteraction:true});
+  n.onclick=()=>{try{window.focus()}catch(e){}n.close()};
+ }catch(e){}
+}
 /* ป้าย NEW กระพริบที่ปุ่มประเภท (หน้าหลักและแท็บของผู้ดูแล) เมื่อมีคำขอใหม่ของประเภทนั้นที่ยังไม่ได้เปิดดู */
 function updBadges(){
  document.querySelectorAll("[data-am],.hbtn[data-mode]").forEach(b=>{
