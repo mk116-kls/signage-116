@@ -1056,15 +1056,9 @@ function speakTH(text,times){
   return true;
  }catch(e){return false}
 }
-function alertNew(m,fresh){
- const rc=m==="railcard",nm=rc?"ป้ายเรียวการ์ด":"ป้ายราคา";
- const msg=fresh&&fresh.length===1?"มีคำขอ"+nm+"ใหม่ จากแผนก "+(fresh[0].dept||""):"มีคำขอ"+nm+"ใหม่ "+(fresh?fresh.length:1)+" คำขอ";
- let spoke=false;
- try{
-  alertDing(1);spoke=speakTH(msg,2);
- }catch(e){}
- if(!spoke)alertDing(2);
- try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
+function alertNew(){ /* เสียงเตือนคำขอใหม่: ดิ๊ง-ด่อง 3 รอบ + สั่น (เสียงพูดถูกปิดไว้ เพราะยาวไป) */
+ alertDing(3);
+ try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300])}catch(e){}
 }
 function alertDing(rounds){
  try{
@@ -1092,11 +1086,11 @@ function chime(){ /* เสียงติ๊ง 3 โน้ตขึ้น + �
  }catch(e){}
  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
 }
-function toast(title,msg,icon){
+function toast(title,msg,icon,sticky){
  const el=document.createElement("div");el.className="toast";
  el.innerHTML=`<span style="font-size:1.4rem">${icon||"✅"}</span><span style="flex:1;min-width:0"><b>${esc(title)}</b><small style="color:var(--muted)">${esc(msg)}</small></span><span style="color:var(--muted)">✕</span>`;
  el.onclick=()=>{el.remove();clearTitle()};
- $("toasts").appendChild(el);setTimeout(()=>el.remove(),30000);
+ $("toasts").appendChild(el);if(!sticky)setTimeout(()=>el.remove(),30000); /* sticky = ค้างอยู่จนกว่าจะกดปิด */
 }
 function checkPrinted(list){
  const cur={};
@@ -1129,10 +1123,10 @@ async function pollNew(m){
   fresh.forEach(q=>{
    const rc=m==="railcard";
    const ttl=rc?"คำขอเรียวการ์ดใหม่":"คำขอป้ายราคาใหม่",bd=(q.user||"-")+" · "+(q.dept||"-")+" · "+q.items.length+" รายการ";
-   toast(ttl,bd,rc?"🎫":"📋");
+   toast(ttl,bd,rc?"🎫":"📋",true); /* ข้อความคำขอใหม่ค้างไว้จนกว่าจะกดปิด */
    osNotify((rc?"🎫 ":"📋 ")+ttl,bd,"req-"+q.id);
   });
-  alertNew(m,fresh);
+  alertNew();
   if(!(mode===m&&admView)){newFlag[m]=true;updBadges()}
   if(!audioReady())toast("เสียงเตือนยังไม่เปิด","แตะหน้าจอสักครั้งเพื่อเปิดเสียง (เบราว์เซอร์บล็อกเสียงอัตโนมัติ)","🔇");
   if(document.hidden)document.title="🆕 คำขอใหม่ · "+baseTitle;
