@@ -229,6 +229,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .addb:disabled{opacity:.4;cursor:default}
 .ssug{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px}
 .ssug:empty{margin:0}
+.ssug{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sgi{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}
 .sgi b{font-family:ui-monospace,Menlo,Consolas,monospace;margin-right:8px}
 #spres:not([hidden]){margin-bottom:12px!important}
@@ -772,9 +773,8 @@ function suggest(q){
    const n=String(r[3]||"").toLowerCase();if(!r[1]||seen.has(r[1]))continue;
    if(!ws.every(w=>n.includes(w)))continue;
    seen.add(r[1]);(n.startsWith(ws[0])?starts:has).push(r);
-   if(starts.length>=8)break;
   }
-  return starts.concat(has).slice(0,8);
+  return starts.concat(has); /* แสดงทุกรายการที่ตรง */
  }
  for(const r of dbList){
   if(r[1]&&r[1].startsWith(q)&&!seen.has(r[1])){seen.add(r[1]);out.push(r);if(out.length>=5)break}
@@ -791,7 +791,7 @@ function scanPreview(){
  if(f){c.className="pres good";c.innerHTML=`<code>Art ${esc(f.a)}</code><div>${esc(f.n)}</div>`;scanFound=f;$("kb").disabled=false;return}
  const sug=suggest(q);
  if(sug.length){
-  c.className="pres";c.textContent=/[^\d\s]/.test(q)?`ค้นหาจากชื่อ · พบ ${sug.length>=8?"8+":sug.length} รายการ แตะเพื่อเลือก`:"เลือกรายการที่ต้องการ หรือพิมพ์ต่อให้ครบ";
+  c.className="pres";c.textContent=/[^\d\s]/.test(q)?`ค้นหาจากชื่อ · พบ ${sug.length} รายการ แตะเพื่อเลือก`:"เลือกรายการที่ต้องการ หรือพิมพ์ต่อให้ครบ";
   sg.innerHTML=sug.map(r=>`<button type="button" class="sgi" data-art="${esc(r[1])}"><b>${esc(r[1])}</b>${esc(r[3])}</button>`).join("");
  }else{
   c.className="pres bad";c.textContent=/[^\d\s]/.test(q)?`ไม่พบสินค้าที่ชื่อมีคำว่า "${q}"`:q.length>=4?`ไม่พบ "${q}" ในฐานข้อมูล`+staleHint():"พิมพ์ Art No หรือบาร์โค้ดให้ครบ";
