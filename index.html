@@ -312,7 +312,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
     <div class="scanrow">
       <div class="field">
         <button type="button" id="camBtn" class="camb" title="สแกนด้วยกล้อง" aria-label="สแกนด้วยกล้อง"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted)"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8v8M11 8v8M15 8v8M18 8v8"/></svg></button>
-        <input id="scan" autocomplete="off" inputmode="numeric" enterkeyhint="done" placeholder="บาร์โค้ด หรือ Art No" aria-label="บาร์โค้ดหรือ Art No">
+        <input id="scan" autocomplete="off" inputmode="text" enterkeyhint="done" placeholder="บาร์โค้ด / Art No / ชื่อสินค้า" aria-label="บาร์โค้ดหรือ Art No">
       </div>
       <button class="sq" id="plu" type="button" title="พิมพ์รหัส PLU">PLU</button>
       <button class="addb" id="kb" type="button" disabled>เพิ่มรายการ</button>
@@ -726,7 +726,8 @@ function scan(code){
  if(admView)return;
  if(!mode)return; /* ยังอยู่หน้าเลือกประเภทป้าย: ไม่รับการสแกน */
  const q=(code!==undefined?String(code):$("scan").value).trim();if(!q)return;
- const f=lookup(q,false);
+ let f=lookup(q,false);
+ if(!f&&/[^\d\s]/.test(q)){const sg=suggest(q);if(sg.length===1)f={b:sg[0][0],a:sg[0][1],d:sg[0][2],n:sg[0][3]}} /* พิมพ์ชื่อแล้วเจอตรง 1 รายการ: เพิ่มให้เลย */
  if(f&&f.nodb){addItem(q,DEMO[q]||"",1);dbStatus(`เพิ่ม ${q} · ยังไม่มีฐานข้อมูล กรอกชื่อในแถวเอง`)}
  else if(f){beep(true);const r=addItem(f.a,f.n,1);dbStatus(`เพิ่ม Art ${f.a} · ${f.n} (รวม ${r.copies} ป้าย)`)}
  else{beep(false);const sim=similar(q);dbStatus(`ไม่พบ "${q}" ในฐานข้อมูล (ค้นด้วย Barcode หรือ Art No)`+(sim.length?" · ใกล้เคียง: "+sim.map(r=>(r[1]||r[0])+" "+r[3]).join(" / "):"")+staleHint());$("stat").style.color="var(--danger)"}
@@ -763,8 +764,18 @@ $("scan").addEventListener("keydown",e=>{if(e.key==="Enter"||(e.key==="Tab"&&$("
    ถ้ายังไม่ตรงตัว (พิมพ์ได้บางส่วน) จะแนะนำ Art No ที่ขึ้นต้นด้วยเลขที่พิมพ์ ให้แตะเลือก */
 let scanFound=null;
 function suggest(q){
- if(q.length<3)return[];
+ if(q.length<3&&!/[^\d\s]/.test(q))return[];
  const out=[],seen=new Set();
+ if(/[^\d\s]/.test(q)&&!/^[A-Za-z]?\d+$/.test(q)){ /* ค้นหาจากชื่อสินค้า: พิมพ์หลายคำได้ (ต้องมีครบทุกคำ) ไม่สนตัวพิมพ์เล็ก/ใหญ่ */
+  const ws=q.toLowerCase().split(/\s+/).filter(Boolean),starts=[],has=[];
+  for(const r of dbList){
+   const n=String(r[3]||"").toLowerCase();if(!r[1]||seen.has(r[1]))continue;
+   if(!ws.every(w=>n.includes(w)))continue;
+   seen.add(r[1]);(n.startsWith(ws[0])?starts:has).push(r);
+   if(starts.length>=8)break;
+  }
+  return starts.concat(has).slice(0,8);
+ }
  for(const r of dbList){
   if(r[1]&&r[1].startsWith(q)&&!seen.has(r[1])){seen.add(r[1]);out.push(r);if(out.length>=5)break}
  }
@@ -780,10 +791,10 @@ function scanPreview(){
  if(f){c.className="pres good";c.innerHTML=`<code>Art ${esc(f.a)}</code><div>${esc(f.n)}</div>`;scanFound=f;$("kb").disabled=false;return}
  const sug=suggest(q);
  if(sug.length){
-  c.className="pres";c.textContent="เลือกรายการที่ต้องการ หรือพิมพ์ต่อให้ครบ";
+  c.className="pres";c.textContent=/[^\d\s]/.test(q)?`ค้นหาจากชื่อ · พบ ${sug.length>=8?"8+":sug.length} รายการ แตะเพื่อเลือก`:"เลือกรายการที่ต้องการ หรือพิมพ์ต่อให้ครบ";
   sg.innerHTML=sug.map(r=>`<button type="button" class="sgi" data-art="${esc(r[1])}"><b>${esc(r[1])}</b>${esc(r[3])}</button>`).join("");
  }else{
-  c.className="pres bad";c.textContent=q.length>=4?`ไม่พบ "${q}" ในฐานข้อมูล`+staleHint():"พิมพ์ Art No หรือบาร์โค้ดให้ครบ";
+  c.className="pres bad";c.textContent=/[^\d\s]/.test(q)?`ไม่พบสินค้าที่ชื่อมีคำว่า "${q}"`:q.length>=4?`ไม่พบ "${q}" ในฐานข้อมูล`+staleHint():"พิมพ์ Art No หรือบาร์โค้ดให้ครบ";
  }
 }
 $("scan").addEventListener("input",scanPreview);
