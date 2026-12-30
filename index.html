@@ -832,7 +832,7 @@ document.addEventListener("keydown",e=>{
  const tag=e.target&&e.target.tagName;
  if((tag==="INPUT"&&!e.target.readOnly)||tag==="TEXTAREA"||tag==="SELECT")return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
- const now=Date.now();if(now-wt>120)wb="";wt=now;
+ const now=Date.now();if(now-wt>80)wb="";wt=now; /* เครื่องสแกนยิงตัวอักษรเร็วมาก (<80ms/ตัว) ส่วนคนพิมพ์ช้ากว่า จึงไม่นับเป็นการสแกน */
  if(e.key.length===1){wb+=e.key;return}
  if((e.key==="Enter"||e.key==="Tab")&&wb.length>=3){e.preventDefault();const c=wb;wb="";scan(c)}
 });
